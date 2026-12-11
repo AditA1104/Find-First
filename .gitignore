@@ -1,0 +1,18 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS junk
+.vscode/
+.DS_Store
