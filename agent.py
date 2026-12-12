@@ -1,4 +1,4 @@
-"""First Ten agent for ASI:One (Fetch.ai uAgents + Agent Chat Protocol)."""
+"""Find-First agent for ASI:One (Fetch.ai uAgents + Agent Chat Protocol)."""
 import asyncio
 import os
 import re
@@ -21,7 +21,7 @@ BASE = os.getenv("TESTER_BASE_URL", "http://localhost:8000").rstrip("/")
 LAST: dict = {}  # sender -> private token (cleared on restart)
 
 HELP = (
-    "**First Ten** helps you get your first 10 users.\n\n"
+    "**Find-First** helps you get your first 10 users.\n\n"
     "- Send your app link and one line about it, e.g. `https://myapp.com - flashcards for exam revision`\n"
     "- `rank <code>` ranks tester feedback\n"
     "- `feedback <code>: your pasted comments`, one per line\n"
@@ -81,7 +81,7 @@ async def handle(sender: str, text: str) -> str:
         f"Hinglish: {g.get('hinglish_message', '').replace('{tester_link}', tester)}"
         for i, g in enumerate(plan.get("groups", [])[:3], 1)
     )
-    return (f"**First Ten plan**\nLive link check: {plan.get('link_check', '')}\nGoal: {plan.get('goal', '')}\n\n{groups}\n\n"
+    return (f"**Find-First plan**\nLive link check: {plan.get('link_check', '')}\nGoal: {plan.get('goal', '')}\n\n{groups}\n\n"
             f"Tester link (share this): {tester}\nPrivate workspace (keep secret): {BASE}/p/{proj['private_token']}\n"
             f"Project code: {proj['private_token']}\nModel: {proj['last_model']} ({proj['last_latency_ms']} ms)")
 
@@ -99,10 +99,10 @@ async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     try:
         reply = await asyncio.wait_for(handle(sender, text), timeout=15)
     except asyncio.TimeoutError:
-        reply = "First Ten took too long. Please send that again."
+        reply = "Find-First took too long. Please send that again."
     except Exception as exc:
         ctx.logger.error(f"Task failed: {type(exc).__name__}")
-        reply = "First Ten hit an error. Please try again."
+        reply = "Find-First hit an error. Please try again."
     await ctx.send(sender, ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
                                        content=[TextContent(type="text", text=reply)]))
 
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     seed = os.getenv("AGENT_SEED", "").strip()
     if not seed:
         raise SystemExit("Set AGENT_SEED first.")
-    agent = Agent(name="first-ten", seed=seed, port=int(os.getenv("AGENT_PORT", "8001")), mailbox=True)
+    agent = Agent(name="find-first", seed=seed, port=int(os.getenv("AGENT_PORT", "8001")), mailbox=True)
     agent.include(chat, publish_manifest=True)
     print("Agent address:", agent.address)
     agent.run()

@@ -387,10 +387,10 @@ async def run_fetch_agent(task: str, app_link: str, description: str, feedback_l
     clean_task = (task or "plan").strip().lower()
     if clean_task == "rank" and feedback_lines:
         fixes, model, ms = await rank_items_with_nebius(f"{app_link}: {description}", feedback_lines)
-        return {"agent": "First Ten Growth & Feedback Agent", "task": "rank", "output": {"fixes": fixes}, "model": model, "latency_ms": ms}
+        return {"agent": "Find-First Growth & Feedback Agent", "task": "rank", "output": {"fixes": fixes}, "model": model, "latency_ms": ms}
     name = app_link.replace("https://", "").replace("http://", "").split("/")[0] or "App"
     plan, model, ms = await generate_plan_payload(name, app_link, description)
-    return {"agent": "First Ten Growth & Feedback Agent", "task": "plan", "output": plan, "model": model, "latency_ms": ms}
+    return {"agent": "Find-First Growth & Feedback Agent", "task": "plan", "output": plan, "model": model, "latency_ms": ms}
 
 
 async def get_global_metrics() -> Dict[str, int]:
