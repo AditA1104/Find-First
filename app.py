@@ -1,3 +1,4 @@
+import html
 import os
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -15,12 +16,16 @@ from engine import (
     update_outreach_status,
 )
 
+def e(value) -> str:
+    return html.escape(str(value))
+
+
 app = FastAPI(title="First Ten — Get Your First 10 Real Users")
 
 
 @app.get("/", response_class=HTMLResponse)
 async def home() -> str:
-    m = get_global_metrics()
+    m = await get_global_metrics()
     asi_url = os.getenv("ASI_ONE_AGENT_URL", "https://asi1.ai")
     return f"""<!doctype html>
 <html lang="en">
@@ -128,7 +133,7 @@ async def home() -> str:
 
 @app.get("/p/{private_token}", response_class=HTMLResponse)
 async def workspace(private_token: str, request: Request) -> str:
-    proj = get_project_by_token(private_token)
+    proj = await get_project_by_token(private_token)
     if not proj:
         return "<h2>Project not found. <a href='/'>Start here</a></h2>"
 
@@ -136,34 +141,37 @@ async def workspace(private_token: str, request: Request) -> str:
     tester_url = f"{base}/t/{proj['id']}"
     priv_url = f"{base}/p/{private_token}"
     plan = proj["plan"]
+    link_check = e(plan.get("link_check", ""))
 
     groups_html = ""
     for g in plan.get("groups", []):
         eng = g.get("english_message", "").replace("{tester_link}", tester_url)
+        eng = e(eng)
         hin = g.get("hinglish_message", "").replace("{tester_link}", tester_url)
+        hin = e(hin)
         groups_html += f"""
         <div class="subcard">
-          <h4 style="margin:0 0 4px;">{g.get('group_name','')}</h4>
-          <p style="margin:4px 0;font-size:14px;"><strong>Why they care:</strong> {g.get('why_they_care','')}</p>
-          <p style="margin:4px 0 10px;font-size:14px;color:#38bdf8;"><strong>Where to find:</strong> {g.get('where_to_find','')}</p>
+          <h4 style="margin:0 0 4px;">{e(g.get('group_name',''))}</h4>
+          <p style="margin:4px 0;font-size:14px;"><strong>Why they care:</strong> {e(g.get('why_they_care',''))}</p>
+          <p style="margin:4px 0 10px;font-size:14px;color:#38bdf8;"><strong>Where to find:</strong> {e(g.get('where_to_find',''))}</p>
           <div class="msg-box"><strong>English:</strong> <span class="mtxt">{eng}</span> <button class="btn-sm" onclick="copyTxt(this)">Copy</button></div>
           <div class="msg-box"><strong>Hinglish:</strong> <span class="mtxt">{hin}</span> <button class="btn-sm" onclick="copyTxt(this)">Copy</button></div>
         </div>"""
 
     fixes_html = ""
     for fx in proj["fixes"]:
-        quotes_li = "".join(f"<li>“{q}”</li>" for q in fx.get("quotes", []))
+        quotes_li = "".join(f"<li>“{e(q)}”</li>" for q in fx.get("quotes", []))
         done_style = "opacity:0.5;text-decoration:line-through;" if fx["status"] == "done" else ""
         chk = "checked" if fx["status"] == "done" else ""
         fixes_html += f"""
         <div class="subcard" style="{done_style}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span><span class="tag">{fx['rank_bucket']}</span> <strong>{fx['issue']}</strong> ({fx['quote_count']})</span>
+            <span><span class="tag">{e(fx['rank_bucket'])}</span> <strong>{e(fx['issue'])}</strong> ({e(fx['quote_count'])})</span>
             <label style="font-size:13px;cursor:pointer;"><input type="checkbox" {chk} onchange="toggleFix({fx['id']})" /> Done</label>
           </div>
           <p style="margin:8px 0 2px;font-size:12px;color:#94a3b8;">WHAT USERS ACTUALLY SAID:</p>
           <ul style="margin:2px 0 8px;padding-left:18px;font-size:13px;">{quotes_li}</ul>
-          <p style="margin:0;font-size:13px;color:#22c55e;"><strong>AI Suggested Fix:</strong> {fx['ai_suggestion']}</p>
+          <p style="margin:0;font-size:13px;color:#22c55e;"><strong>AI Suggested Fix:</strong> {e(fx['ai_suggestion'])}</p>
         </div>"""
     if not fixes_html:
         fixes_html = "<p style='color:#94a3b8;font-size:14px;'>No feedback yet—share your Tester Link above or paste WhatsApp replies below.</p>"
@@ -176,8 +184,8 @@ async def workspace(private_token: str, request: Request) -> str:
         )
         outreach_rows_html += f"""
         <tr>
-          <td>{o['who']}</td>
-          <td>{o['channel']}</td>
+          <td>{e(o['who'])}</td>
+          <td>{e(o['channel'])}</td>
           <td><select onchange="updOutreach({o['id']}, this.value)">{opts}</select></td>
         </tr>"""
 
@@ -187,7 +195,7 @@ async def workspace(private_token: str, request: Request) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{proj['name']} — First Ten Workspace</title>
+  <title>{e(proj['name'])} — First Ten Workspace</title>
   <style>
     body {{ font-family: system-ui, sans-serif; max-width: 820px; margin: 20px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }}
@@ -206,10 +214,10 @@ async def workspace(private_token: str, request: Request) -> str:
 <body>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <h2 style="margin:0;">{proj['name']}</h2>
-      <span style="font-size:12px;color:#38bdf8;">Nebius: {proj['last_model']} · {proj['last_latency_ms']}ms</span>
+      <h2 style="margin:0;">{e(proj['name'])}</h2>
+      <span style="font-size:12px;color:#38bdf8;">Nebius: {e(proj['last_model'])} · {proj['last_latency_ms']}ms</span>
     </div>
-    <p style="color:#94a3b8;margin:4px 0 12px;">{proj['description']}</p>
+    <p style="color:#94a3b8;margin:4px 0 12px;">{e(proj['description'])}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button onclick="navigator.clipboard.writeText('{tester_url}');alert('Public Tester Link copied!')">Copy Public Tester Link ({tester_url})</button>
       <a href="{tester_url}" target="_blank"><button type="button" class="btn-sm" style="padding:9px 13px;">Open Tester Page ↗</button></a>
@@ -228,7 +236,8 @@ async def workspace(private_token: str, request: Request) -> str:
 
   <div class="card">
     <h3 style="margin-top:0;">2. Outreach Plan & Copy-Paste Messages</h3>
-    <p style="color:#22c55e;font-weight:600;margin-top:0;">Goal: {plan.get('goal','')}</p>
+    <p style="font-size:13px;">Live link check: {link_check}</p>
+    <p style="color:#22c55e;font-weight:600;margin-top:0;">Goal: {e(plan.get('goal',''))}</p>
     {groups_html}
   </div>
 
@@ -267,7 +276,7 @@ async def workspace(private_token: str, request: Request) -> str:
       location.reload();
     }}
     async function toggleFix(id) {{
-      await fetch(`/api/fixes/${{id}}/toggle`, {{ method: 'POST' }});
+      await fetch(`/api/projects/{private_token}/fixes/${{id}}/toggle`, {{ method: 'POST' }});
       location.reload();
     }}
     async function addOut() {{
@@ -281,7 +290,7 @@ async def workspace(private_token: str, request: Request) -> str:
       location.reload();
     }}
     async function updOutreach(id, status) {{
-      await fetch(`/api/outreach/${{id}}`, {{
+      await fetch(`/api/projects/{private_token}/outreach/${{id}}`, {{
         method: 'PATCH', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify({{ status }})
       }});
       location.reload();
@@ -293,7 +302,8 @@ async def workspace(private_token: str, request: Request) -> str:
       const r = await fetch('/api/projects/{private_token}/coach', {{ method: 'POST' }});
       const d = await r.json();
       const msg = (d.updated_message || '').replace('{{tester_link}}', '{tester_url}');
-      box.innerHTML = `<strong>Weakest step:</strong> ${{d.weakest_step}}<br/><strong>Fix these 2 things:</strong> ${{d.two_fixes.join(' · ')}}<br/><strong>Updated message:</strong> ${{msg}} <div style="font-size:11px;color:#38bdf8;margin-top:4px;">Nebius: ${{d.model}} · ${{d.latency_ms}}ms</div>`;
+      const x = s => String(s).replace(/[&<>]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;'}})[c]);
+      box.innerHTML = `<strong>Weakest step:</strong> ${{x(d.weakest_step)}}<br/><strong>Fix these 2 things:</strong> ${{x(d.two_fixes.join(' · '))}}<br/><strong>Updated message:</strong> ${{x(msg)}} <div style="font-size:11px;color:#38bdf8;margin-top:4px;">Nebius: ${{x(d.model)}} · ${{d.latency_ms}}ms</div>`;
     }}
   </script>
 </body>
@@ -302,7 +312,7 @@ async def workspace(private_token: str, request: Request) -> str:
 
 @app.get("/t/{project_id}", response_class=HTMLResponse)
 async def tester_page(project_id: str) -> str:
-    proj = get_project_public(project_id)
+    proj = await get_project_public(project_id)
     if not proj:
         return "<h2>Tester link not found. <a href='/'>Create one on First Ten</a></h2>"
     return f"""<!doctype html>
@@ -310,7 +320,7 @@ async def tester_page(project_id: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Test {proj['name']} — First Ten</title>
+  <title>Test {e(proj['name'])} — First Ten</title>
   <style>
     body {{ font-family: system-ui, sans-serif; max-width: 540px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 14px; }}
@@ -327,9 +337,9 @@ async def tester_page(project_id: str) -> str:
 <body>
   <div class="card">
     <div style="font-size:12px;color:#38bdf8;">NO LOGIN · 30-SECOND TESTER FEEDBACK</div>
-    <h2 style="margin:6px 0;">{proj['name']}</h2>
-    <p style="color:#cbd5e1;margin:0;">{proj['description']}</p>
-    <a class="try-btn" href="{proj['link']}" target="_blank" rel="noopener">Open App & Try It ↗</a>
+    <h2 style="margin:6px 0;">{e(proj['name'])}</h2>
+    <p style="color:#cbd5e1;margin:0;">{e(proj['description'])}</p>
+    <a class="try-btn" href="{e(proj['link'])}" target="_blank" rel="noopener">Open App & Try It ↗</a>
   </div>
 
   <div class="card" id="fcard">
@@ -408,39 +418,44 @@ async def api_submit_feedback(project_id: str, request: Request) -> JSONResponse
 
 @app.post("/api/projects/{private_token}/paste-feedback")
 async def api_paste_feedback(private_token: str, request: Request) -> JSONResponse:
-    proj = get_project_by_token(private_token)
+    proj = await get_project_by_token(private_token)
     if not proj:
         return JSONResponse({"error": "not found"}, status_code=404)
     b = await request.json()
     return JSONResponse(await ingest_pasted_feedback(proj["id"], b.get("raw", "")))
 
 
-@app.post("/api/fixes/{fix_id}/toggle")
-async def api_toggle_fix(fix_id: int) -> JSONResponse:
-    toggle_fix_done(fix_id)
+@app.post("/api/projects/{private_token}/fixes/{fix_id}/toggle")
+async def api_toggle_fix(private_token: str, fix_id: int) -> JSONResponse:
+    proj = await get_project_by_token(private_token)
+    if not proj or not await toggle_fix_done(proj["id"], fix_id):
+        return JSONResponse({"error": "not found"}, status_code=404)
     return JSONResponse({"ok": True})
 
 
 @app.post("/api/projects/{private_token}/outreach")
 async def api_add_outreach(private_token: str, request: Request) -> JSONResponse:
-    proj = get_project_by_token(private_token)
+    proj = await get_project_by_token(private_token)
     if not proj:
         return JSONResponse({"error": "not found"}, status_code=404)
     b = await request.json()
-    add_outreach(proj["id"], b.get("who", ""), b.get("channel", "DM"), b.get("status", "sent"))
+    await add_outreach(proj["id"], b.get("who", ""), b.get("channel", "DM"), b.get("status", "sent"))
     return JSONResponse({"ok": True})
 
 
-@app.patch("/api/outreach/{outreach_id}")
-async def api_upd_outreach(outreach_id: int, request: Request) -> JSONResponse:
+@app.patch("/api/projects/{private_token}/outreach/{outreach_id}")
+async def api_upd_outreach(private_token: str, outreach_id: int, request: Request) -> JSONResponse:
+    proj = await get_project_by_token(private_token)
+    if not proj:
+        return JSONResponse({"error": "not found"}, status_code=404)
     b = await request.json()
-    update_outreach_status(outreach_id, b.get("status", "sent"))
+    await update_outreach_status(proj["id"], outreach_id, b.get("status", "sent"))
     return JSONResponse({"ok": True})
 
 
 @app.post("/api/projects/{private_token}/coach")
 async def api_coach(private_token: str) -> JSONResponse:
-    proj = get_project_by_token(private_token)
+    proj = await get_project_by_token(private_token)
     if not proj:
         return JSONResponse({"error": "not found"}, status_code=404)
     return JSONResponse(await generate_coach_advice(proj["id"], proj["funnel"]))
@@ -460,4 +475,4 @@ async def api_fetch_agent(request: Request) -> JSONResponse:
 
 @app.get("/health")
 async def health() -> JSONResponse:
-    return JSONResponse({"ok": True, **get_global_metrics()})
+    return JSONResponse({"ok": True, **(await get_global_metrics())})

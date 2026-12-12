@@ -1,0 +1,122 @@
+"""First Ten agent for ASI:One (Fetch.ai uAgents + Agent Chat Protocol)."""
+import asyncio
+import os
+import re
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from uagents import Agent, Context, Protocol
+from uagents_core.contrib.protocols.chat import (
+    ChatAcknowledgement, ChatMessage, TextContent, chat_protocol_spec,
+)
+
+import engine
+from fetch_users_ping import track_shipmas_user
+
+BASE = os.getenv("TESTER_BASE_URL", "http://localhost:8000").rstrip("/")
+LAST: dict = {}  # sender -> private token (cleared on restart)
+
+HELP = (
+    "**First Ten** helps you get your first 10 users.\n\n"
+    "- Send your app link and one line about it, e.g. `https://myapp.com - flashcards for exam revision`\n"
+    "- `rank <code>` ranks tester feedback\n"
+    "- `feedback <code>: your pasted comments`, one per line\n"
+    "- `funnel <code> 25 9 6 4` (sent, replied, tried, feedback)"
+)
+
+
+def fixes_text(fixes) -> str:
+    if not fixes:
+        return "No feedback yet. Share your tester link, then send `rank` again."
+    out = []
+    for f in fixes[:5]:
+        quotes = "; ".join(f'"{q}"' for q in f.get("quotes", [])[:2])
+        out.append(
+            f"**{f.get('rank_bucket', 'Next')}: {f.get('issue', '')}** ({f.get('quote_count', 1)})\n"
+            f"Users said: {quotes}\nAI suggests: {f.get('ai_suggestion', '')}"
+        )
+    return "\n\n".join(out)
+
+
+async def handle(sender: str, text: str) -> str:
+    cmd = re.match(r"\s*(rank|feedback|funnel)\b\s*([0-9a-f]{12})?\s*:?\s*(.*)", text, re.I | re.S)
+    if cmd:
+        verb, token, rest = cmd.group(1).lower(), cmd.group(2) or LAST.get(sender), cmd.group(3).strip()
+        proj = await engine.get_project_by_token(token) if token else None
+        if not proj:
+            return "I need your project code (12 characters, from your plan).\n\n" + HELP
+        LAST[sender] = token
+        if verb == "funnel":
+            nums = [int(n) for n in re.findall(r"\d+", rest)]
+            if len(nums) != 4:
+                return "Send four numbers: sent, replied, tried, feedback."
+            funnel = dict(zip(engine.STATUSES, nums))
+            a = await engine.generate_coach_advice(proj["id"], funnel)
+            fixes = "\n".join(f"- {x}" for x in a.get("two_fixes", []))
+            link = f"{BASE}/t/{proj['id']}"
+            return (f"**Weakest step:** {a.get('weakest_step', '')}\n\n{fixes}\n\n"
+                    f"**Updated message:** {a.get('updated_message', '').replace('{tester_link}', link)}")
+        if verb == "feedback" and rest:
+            res = await engine.ingest_pasted_feedback(proj["id"], rest)
+        else:
+            res = await engine.recompute_fixes(proj["id"])
+        return fixes_text(res["fixes"])
+
+    url = re.search(r"(https?://\S+|\b[\w-]+(\.[\w-]+)*\.(com|app|dev|io|in|ai|org|net|co|xyz)\b(/\S*)?)", text, re.I)
+    if not url:
+        return HELP
+    link = url.group(0).rstrip(".,;)")
+    desc = text.replace(url.group(0), " ").strip(" -:,\n") or "a new app"
+    proj = await engine.create_project("", link, desc[:300])
+    LAST[sender] = proj["private_token"]
+    tester = f"{BASE}/t/{proj['id']}"
+    plan = proj["plan"]
+    groups = "\n\n".join(
+        f"**{i}. {g.get('group_name', '')}**\n{g.get('why_they_care', '')}\nWhere: {g.get('where_to_find', '')}\n"
+        f"English: {g.get('english_message', '').replace('{tester_link}', tester)}\n"
+        f"Hinglish: {g.get('hinglish_message', '').replace('{tester_link}', tester)}"
+        for i, g in enumerate(plan.get("groups", [])[:3], 1)
+    )
+    return (f"**First Ten plan**\nLive link check: {plan.get('link_check', '')}\nGoal: {plan.get('goal', '')}\n\n{groups}\n\n"
+            f"Tester link (share this): {tester}\nPrivate workspace (keep secret): {BASE}/p/{proj['private_token']}\n"
+            f"Project code: {proj['private_token']}\nModel: {proj['last_model']} ({proj['last_latency_ms']} ms)")
+
+
+chat = Protocol(spec=chat_protocol_spec)
+
+
+@chat.on_message(ChatMessage)
+async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
+    await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
+    text = "\n".join(c.text for c in msg.content if isinstance(c, TextContent)).strip()
+    if not text:
+        return
+    track_shipmas_user(sender)
+    try:
+        reply = await asyncio.wait_for(handle(sender, text), timeout=15)
+    except asyncio.TimeoutError:
+        reply = "First Ten took too long. Please send that again."
+    except Exception as exc:
+        ctx.logger.error(f"Task failed: {type(exc).__name__}")
+        reply = "First Ten hit an error. Please try again."
+    await ctx.send(sender, ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
+                                       content=[TextContent(type="text", text=reply)]))
+
+
+@chat.on_message(ChatAcknowledgement)
+async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
+    pass
+
+
+if __name__ == "__main__":
+    seed = os.getenv("AGENT_SEED", "").strip()
+    if not seed:
+        raise SystemExit("Set AGENT_SEED first.")
+    agent = Agent(name="first-ten", seed=seed, port=int(os.getenv("AGENT_PORT", "8001")), mailbox=True)
+    agent.include(chat, publish_manifest=True)
+    print("Agent address:", agent.address)
+    agent.run()
