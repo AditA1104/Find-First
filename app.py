@@ -113,10 +113,10 @@ async def home() -> str:
 
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <strong>Fetch.ai ASI:One Specialist Agent + Nebius Open Models</strong>
+      <strong>Fetch.ai ASI:One Specialist Agent</strong>
       <a href="{asi_url}" target="_blank" style="color:var(--accent);font-size:13px;">Open in ASI:One ↗</a>
     </div>
-    <p style="color:var(--muted);font-size:13px;">Other agents or builders can hire Find-First directly via <code>POST /api/agent</code> (powered by Nebius Token Factory).</p>
+    <p style="color:var(--muted);font-size:13px;">Other agents or builders can hire Find-First directly via <code>POST /api/agent</code> (powered by open models on Groq).</p>
     <button type="button" class="btn-ghost" onclick="testAgent()">Run Live Fetch.ai Agent Request</button>
     <pre id="agent-out" style="display:none;margin-top:10px;"></pre>
   </div>
@@ -134,7 +134,7 @@ async def home() -> str:
       const description = document.getElementById('desc').value.trim();
       if (!link || !description) {{ alert("Enter both your app link and a 1-line description."); return; }}
       const btn = document.getElementById('go-btn');
-      btn.disabled = true; btn.textContent = "Generating plan on Nebius...";
+      btn.disabled = true; btn.textContent = "Generating plan...";
       const r = await fetch('/api/projects', {{
         method: 'POST',
         headers: {{ 'Content-Type': 'application/json' }},
@@ -152,7 +152,7 @@ async def home() -> str:
     async function testAgent() {{
       const out = document.getElementById('agent-out');
       out.style.display = 'block';
-      out.textContent = 'Calling Fetch.ai specialist endpoint on Nebius...';
+      out.textContent = 'Calling Fetch.ai specialist endpoint...';
       const r = await fetch('/api/agent', {{
         method: 'POST',
         headers: {{ 'Content-Type': 'application/json' }},
@@ -245,7 +245,7 @@ async def workspace(private_token: str, request: Request) -> str:
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <h2 style="margin:0;">{e(proj['name'])}</h2>
-      <span style="font-size:12px;color:var(--accent);">Nebius: {e(proj['last_model'])} · {proj['last_latency_ms']}ms</span>
+      <span style="font-size:12px;color:var(--accent);">Model: {e(proj['last_model'])} · {proj['last_latency_ms']}ms</span>
     </div>
     <p style="color:var(--muted);margin:4px 0 12px;">{e(proj['description'])}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -328,12 +328,12 @@ async def workspace(private_token: str, request: Request) -> str:
     async function runCoach() {{
       const box = document.getElementById('coach-box');
       box.style.display = 'block';
-      box.innerHTML = 'Analyzing funnel on Nebius...';
+      box.innerHTML = 'Analyzing funnel...';
       const r = await fetch('/api/projects/{private_token}/coach', {{ method: 'POST' }});
       const d = await r.json();
       const msg = (d.updated_message || '').replace('{{tester_link}}', '{tester_url}');
       const x = s => String(s).replace(/[&<>]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;'}})[c]);
-      box.innerHTML = `<strong>Weakest step:</strong> ${{x(d.weakest_step)}}<br/><strong>Fix these 2 things:</strong> ${{x(d.two_fixes.join(' · '))}}<br/><strong>Updated message:</strong> ${{x(msg)}} <div style="font-size:11px;color:var(--accent);margin-top:4px;">Nebius: ${{x(d.model)}} · ${{d.latency_ms}}ms</div>`;
+      box.innerHTML = `<strong>Weakest step:</strong> ${{x(d.weakest_step)}}<br/><strong>Fix these 2 things:</strong> ${{x(d.two_fixes.join(' · '))}}<br/><strong>Updated message:</strong> ${{x(msg)}} <div style="font-size:11px;color:var(--accent);margin-top:4px;">Model: ${{x(d.model)}} · ${{d.latency_ms}}ms</div>`;
     }}
   </script>
 </body>
