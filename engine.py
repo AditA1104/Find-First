@@ -1,17 +1,25 @@
+import asyncio
+import ipaddress
 import json
 import os
 import re
+import socket
 import sqlite3
 import time
 import uuid
+from urllib.parse import urljoin, urlparse
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 DB_PATH = os.getenv("DB_PATH", "first_ten.db")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.studio.nebius.com/v1/chat/completions")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.tokenfactory.nebius.com/v1/chat/completions")
 LLM_MODEL = os.getenv("LLM_MODEL", "meta-llama/Meta-Llama-3.1-70B-Instruct")
+
+
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
 
 
 def _conn() -> sqlite3.Connection:
@@ -20,59 +28,100 @@ def _conn() -> sqlite3.Connection:
     return conn
 
 
-def init_db() -> None:
+if not SUPABASE_URL:  # local development only
     with _conn() as c:
         c.executescript(
             """
-            CREATE TABLE IF NOT EXISTS projects (
-                id TEXT PRIMARY KEY,
-                private_token TEXT UNIQUE NOT NULL,
-                name TEXT NOT NULL,
-                link TEXT NOT NULL,
-                description TEXT NOT NULL,
-                target_users TEXT DEFAULT '',
-                plan_json TEXT NOT NULL,
-                last_model TEXT DEFAULT '',
-                last_latency_ms INTEGER DEFAULT 0,
-                created_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS outreach (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                project_id TEXT NOT NULL,
-                who TEXT NOT NULL,
-                channel TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'sent',
-                created_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS feedback (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                project_id TEXT NOT NULL,
-                source TEXT NOT NULL DEFAULT 'tester_page',
-                understood TEXT DEFAULT '',
-                stuck_where TEXT DEFAULT '',
-                use_again TEXT DEFAULT '',
-                one_fix TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS fix_list (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                project_id TEXT NOT NULL,
-                rank_bucket TEXT NOT NULL,
-                issue TEXT NOT NULL,
-                quote_count INTEGER NOT NULL DEFAULT 1,
-                quotes_json TEXT NOT NULL,
-                ai_suggestion TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'open'
-            );
+            CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, private_token TEXT UNIQUE NOT NULL, name TEXT NOT NULL,
+              link TEXT NOT NULL, description TEXT NOT NULL, target_users TEXT DEFAULT '', plan_json TEXT NOT NULL,
+              last_model TEXT DEFAULT '', last_latency_ms INTEGER DEFAULT 0, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS outreach (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, who TEXT NOT NULL,
+              channel TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'sent', created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL,
+              source TEXT NOT NULL DEFAULT 'tester_page', understood TEXT DEFAULT '', stuck_where TEXT DEFAULT '',
+              use_again TEXT DEFAULT '', one_fix TEXT NOT NULL, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS fix_list (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL,
+              rank_bucket TEXT NOT NULL, issue TEXT NOT NULL, quote_count INTEGER NOT NULL DEFAULT 1,
+              quotes_json TEXT NOT NULL, ai_suggestion TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open');
             """
         )
 
 
-init_db()
+async def _db(op: str, table: str, where: Optional[Dict[str, Any]] = None, data: Any = None, order: str = "") -> List[Dict[str, Any]]:
+    """select / insert / update / delete on Supabase, or SQLite when SUPABASE_URL is unset.
+    Table and column names only ever come from this file."""
+    where = where or {}
+    if SUPABASE_URL:
+        params = {k: f"eq.{v}" for k, v in where.items()}
+        if order:
+            params["order"] = order.replace(" ", ".").lower()
+        method = {"select": "GET", "insert": "POST", "update": "PATCH", "delete": "DELETE"}[op]
+        headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Prefer": "return=representation"}
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            r = await client.request(method, f"{SUPABASE_URL}/rest/v1/{table}", params=params, json=data, headers=headers)
+            r.raise_for_status()
+            return r.json()
+    cond = " AND ".join(f"{k} = ?" for k in where) or "1=1"
+    args = list(where.values())
+    with _conn() as c:
+        if op == "select":
+            q = f"SELECT * FROM {table} WHERE {cond}" + (f" ORDER BY {order}" if order else "")
+            return [dict(r) for r in c.execute(q, args).fetchall()]
+        if op == "insert":
+            for row in data if isinstance(data, list) else [data]:
+                c.execute(f"INSERT INTO {table} ({','.join(row)}) VALUES ({','.join('?' * len(row))})", list(row.values()))
+        elif op == "update":
+            c.execute(f"UPDATE {table} SET {', '.join(f'{k} = ?' for k in data)} WHERE {cond}", list(data.values()) + args)
+        else:
+            c.execute(f"DELETE FROM {table} WHERE {cond}", args)
+    return []
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _public_url(url: str) -> bool:
+    p = urlparse(url)
+    if p.scheme not in ("http", "https") or not p.hostname:
+        return False
+    try:
+        infos = socket.getaddrinfo(p.hostname, None)
+        return all(ipaddress.ip_address(i[4][0].split("%")[0]).is_global for i in infos)
+    except (OSError, ValueError):
+        return False
+
+
+async def check_builder_link(url: str) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+
+    async def run() -> Dict[str, Any]:
+        current = url
+        async with httpx.AsyncClient(timeout=3.0, follow_redirects=False) as client:
+            for _ in range(4):
+                if not await asyncio.to_thread(_public_url, current):
+                    return {"ok": False, "summary": "Not checked: not a public web address"}
+                async with client.stream("GET", current) as r:
+                    if r.is_redirect:
+                        current = urljoin(current, r.headers.get("location", ""))
+                        continue
+                    body = b""
+                    async for chunk in r.aiter_bytes():
+                        body += chunk
+                        if len(body) > 100_000:
+                            break
+                    m = re.search(rb"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+                    title = " ".join(m.group(1).decode("utf-8", "ignore").split())[:100] if m else ""
+                    ms = int((time.perf_counter() - t0) * 1000)
+                    ok = r.status_code < 400
+                    label = "Reachable" if ok else "Problem"
+                    return {"ok": ok, "summary": f"{label}: HTTP {r.status_code} in {ms} ms, page title: {title or 'none found'}"}
+        return {"ok": False, "summary": "Problem: too many redirects"}
+
+    try:
+        return await asyncio.wait_for(run(), timeout=3.5)
+    except Exception:
+        return {"ok": False, "summary": "Problem: the link did not respond"}
 
 
 async def _call_nebius_json(system_prompt: str, user_prompt: str) -> Tuple[Optional[Dict[str, Any]], str, int]:
@@ -92,7 +141,7 @@ async def _call_nebius_json(system_prompt: str, user_prompt: str) -> Tuple[Optio
         "response_format": {"type": "json_object"},
     }
     try:
-        async with httpx.AsyncClient(timeout=22.0) as client:
+        async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(LLM_BASE_URL, headers=headers, json=payload)
             resp.raise_for_status()
             raw = resp.json()["choices"][0]["message"]["content"]
@@ -160,72 +209,62 @@ async def create_project(name: str, link: str, description: str, target_users: s
     pid = uuid.uuid4().hex[:8]
     token = uuid.uuid4().hex[:12]
 
-    plan, model, ms = await generate_plan_payload(clean_name, clean_link, description.strip(), target_users.strip())
-    with _conn() as c:
-        c.execute(
-            """
-            INSERT INTO projects (id, private_token, name, link, description, target_users, plan_json, last_model, last_latency_ms, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (pid, token, clean_name, clean_link, description.strip(), target_users.strip(), json.dumps(plan), model, ms, _now()),
-        )
-    return get_project_by_token(token) or {}
+    check, (plan, model, ms) = await asyncio.gather(
+        check_builder_link(clean_link),
+        generate_plan_payload(clean_name, clean_link, description.strip(), target_users.strip()),
+    )
+    plan["link_check"] = check["summary"]
+    await _db("insert", "projects", data={
+        "id": pid, "private_token": token, "name": clean_name, "link": clean_link, "description": description.strip(),
+        "target_users": target_users.strip(), "plan_json": json.dumps(plan), "last_model": model,
+        "last_latency_ms": ms, "created_at": _now(),
+    })
+    return await get_project_by_token(token) or {}
 
 
-def get_project_public(project_id: str) -> Optional[Dict[str, Any]]:
-    with _conn() as c:
-        row = c.execute("SELECT id, name, link, description FROM projects WHERE id = ?", (project_id,)).fetchone()
-        return dict(row) if row else None
+async def get_project_public(project_id: str) -> Optional[Dict[str, Any]]:
+    rows = await _db("select", "projects", {"id": project_id})
+    return {k: rows[0][k] for k in ("id", "name", "link", "description")} if rows else None
 
 
-def get_project_by_token(private_token: str) -> Optional[Dict[str, Any]]:
-    with _conn() as c:
-        row = c.execute("SELECT * FROM projects WHERE private_token = ?", (private_token,)).fetchone()
-        if not row:
-            return None
-        proj = dict(row)
-        proj["plan"] = json.loads(proj["plan_json"])
-        pid = proj["id"]
-
-        outreach_rows = [dict(r) for r in c.execute("SELECT * FROM outreach WHERE project_id = ? ORDER BY id DESC", (pid,)).fetchall()]
-        fb_rows = [dict(r) for r in c.execute("SELECT * FROM feedback WHERE project_id = ? ORDER BY id DESC", (pid,)).fetchall()]
-        fix_rows = []
-        for r in c.execute("SELECT * FROM fix_list WHERE project_id = ? ORDER BY id ASC", (pid,)).fetchall():
-            d = dict(r)
-            d["quotes"] = json.loads(d["quotes_json"])
-            fix_rows.append(d)
-
-        funnel = {"sent": 0, "replied": 0, "tried": 0, "gave_feedback": len(fb_rows)}
-        order_map = {"sent": 1, "replied": 2, "tried": 3, "gave_feedback": 4}
-        for o in outreach_rows:
-            lvl = order_map.get(o["status"], 1)
-            if lvl >= 1:
-                funnel["sent"] += 1
-            if lvl >= 2:
-                funnel["replied"] += 1
-            if lvl >= 3:
-                funnel["tried"] += 1
-            if lvl >= 4:
-                funnel["gave_feedback"] += 1
-
-        proj["outreach"] = outreach_rows
-        proj["funnel"] = funnel
-        proj["feedback"] = fb_rows
-        proj["fixes"] = fix_rows
-        return proj
+async def get_project_by_token(private_token: str) -> Optional[Dict[str, Any]]:
+    rows = await _db("select", "projects", {"private_token": private_token})
+    if not rows:
+        return None
+    proj = rows[0]
+    proj["plan"] = json.loads(proj["plan_json"])
+    pid = {"project_id": proj["id"]}
+    outreach, feedback, fixes = await asyncio.gather(
+        _db("select", "outreach", pid, order="id DESC"),
+        _db("select", "feedback", pid, order="id DESC"),
+        _db("select", "fix_list", pid, order="id ASC"),
+    )
+    for fx in fixes:
+        fx["quotes"] = json.loads(fx["quotes_json"])
+    funnel = {"sent": 0, "replied": 0, "tried": 0, "gave_feedback": len(feedback)}
+    levels = {"sent": 1, "replied": 2, "tried": 3, "gave_feedback": 4}
+    for o in outreach:
+        lvl = levels.get(o["status"], 1)
+        for n, key in enumerate(("sent", "replied", "tried", "gave_feedback"), 1):
+            if lvl >= n:
+                funnel[key] += 1
+    proj.update(outreach=outreach, funnel=funnel, feedback=feedback, fixes=fixes)
+    return proj
 
 
-def add_outreach(project_id: str, who: str, channel: str, status: str = "sent") -> None:
-    with _conn() as c:
-        c.execute(
-            "INSERT INTO outreach (project_id, who, channel, status, created_at) VALUES (?, ?, ?, ?, ?)",
-            (project_id, who.strip(), channel.strip(), status, _now()),
-        )
+STATUSES = ("sent", "replied", "tried", "gave_feedback")
 
 
-def update_outreach_status(outreach_id: int, status: str) -> None:
-    with _conn() as c:
-        c.execute("UPDATE outreach SET status = ? WHERE id = ?", (status, outreach_id))
+async def add_outreach(project_id: str, who: str, channel: str, status: str = "sent") -> None:
+    await _db("insert", "outreach", data={
+        "project_id": project_id, "who": who.strip(), "channel": channel.strip(),
+        "status": status if status in STATUSES else "sent", "created_at": _now(),
+    })
+
+
+async def update_outreach_status(project_id: str, outreach_id: int, status: str) -> None:
+    if status in STATUSES:
+        await _db("update", "outreach", {"id": outreach_id, "project_id": project_id}, {"status": status})
 
 
 async def submit_feedback(
@@ -237,29 +276,23 @@ async def submit_feedback(
     one_fix: str,
 ) -> Dict[str, Any]:
     fix_text = one_fix.strip() or stuck_where.strip() or "General friction reported"
-    with _conn() as c:
-        c.execute(
-            """
-            INSERT INTO feedback (project_id, source, understood, stuck_where, use_again, one_fix, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (project_id, source, understood, stuck_where.strip(), use_again, fix_text, _now()),
-        )
+    await _db("insert", "feedback", data={
+        "project_id": project_id, "source": source, "understood": understood, "stuck_where": stuck_where.strip(),
+        "use_again": use_again, "one_fix": fix_text, "created_at": _now(),
+    })
     return await recompute_fixes(project_id)
 
 
 async def ingest_pasted_feedback(project_id: str, raw_blob: str) -> Dict[str, Any]:
     lines = [re.sub(r"^[-*•\d.)\s]+", "", ln).strip() for ln in raw_blob.splitlines() if ln.strip()]
-    with _conn() as c:
-        for ln in lines[:25]:
-            c.execute(
-                "INSERT INTO feedback (project_id, source, one_fix, created_at) VALUES (?, 'pasted', ?, ?)",
-                (project_id, ln, _now()),
-            )
+    rows = [{"project_id": project_id, "source": "pasted", "one_fix": ln, "created_at": _now()} for ln in lines[:25]]
+    if rows:
+        await _db("insert", "feedback", data=rows)
     return await recompute_fixes(project_id)
 
 
 def _fallback_rank(items: List[str]) -> List[Dict[str, Any]]:
+    items = [re.sub(r"^\[understood=.*?, reuse=.*?\] ", "", t) for t in items]  # quote only the user's words
     buckets: Dict[str, List[str]] = {}
     for txt in items:
         key = txt.lower()[:42]
@@ -299,51 +332,38 @@ async def rank_items_with_nebius(app_context: str, feedback_lines: List[str]) ->
 
 
 async def recompute_fixes(project_id: str) -> Dict[str, Any]:
-    with _conn() as c:
-        proj = c.execute("SELECT name, description FROM projects WHERE id = ?", (project_id,)).fetchone()
-        fb_rows = c.execute("SELECT understood, stuck_where, use_again, one_fix FROM feedback WHERE project_id = ?", (project_id,)).fetchall()
-        if not proj or not fb_rows:
-            return {"fixes": [], "model": LLM_MODEL, "latency_ms": 0}
-
-        lines = []
-        for r in fb_rows:
-            prefix = f"[understood={r['understood'] or '?'}, stuck={r['stuck_where'] or 'none'}, reuse={r['use_again'] or '?'}] "
-            lines.append(prefix + r["one_fix"])
-
-    fixes, model, ms = await rank_items_with_nebius(f"{proj['name']}: {proj['description']}", lines)
-    with _conn() as c:
-        c.execute("DELETE FROM fix_list WHERE project_id = ? AND status = 'open'", (project_id,))
-        for fx in fixes:
-            c.execute(
-                """
-                INSERT INTO fix_list (project_id, rank_bucket, issue, quote_count, quotes_json, ai_suggestion, status)
-                VALUES (?, ?, ?, ?, ?, ?, 'open')
-                """,
-                (
-                    project_id,
-                    fx.get("rank_bucket", "Next"),
-                    fx.get("issue", "User friction"),
-                    int(fx.get("quote_count", 1)),
-                    json.dumps(fx.get("quotes", [])),
-                    fx.get("ai_suggestion", ""),
-                ),
-            )
-        c.execute("UPDATE projects SET last_model = ?, last_latency_ms = ? WHERE id = ?", (model, ms, project_id))
+    proj = await _db("select", "projects", {"id": project_id})
+    rows = await _db("select", "feedback", {"project_id": project_id}, order="id ASC")
+    if not proj or not rows:
+        return {"fixes": [], "model": LLM_MODEL, "latency_ms": 0}
+    lines = [
+        f"[understood={r.get('understood') or '?'}, stuck={r.get('stuck_where') or 'none'}, reuse={r.get('use_again') or '?'}] {r['one_fix']}"
+        for r in rows
+    ]
+    fixes, model, ms = await rank_items_with_nebius(f"{proj[0]['name']}: {proj[0]['description']}", lines)
+    new_rows = [{
+        "project_id": project_id, "rank_bucket": str(fx.get("rank_bucket", "Next")),
+        "issue": str(fx.get("issue", "User friction")), "quote_count": int(fx.get("quote_count") or 1),
+        "quotes_json": json.dumps(fx.get("quotes", [])), "ai_suggestion": str(fx.get("ai_suggestion", "")), "status": "open",
+    } for fx in fixes]
+    await _db("delete", "fix_list", {"project_id": project_id, "status": "open"})
+    await _db("insert", "fix_list", data=new_rows)
+    await _db("update", "projects", {"id": project_id}, {"last_model": model, "last_latency_ms": ms})
     return {"fixes": fixes, "model": model, "latency_ms": ms}
 
 
-def toggle_fix_done(fix_id: int) -> None:
-    with _conn() as c:
-        row = c.execute("SELECT status FROM fix_list WHERE id = ?", (fix_id,)).fetchone()
-        if row:
-            nxt = "done" if row["status"] == "open" else "open"
-            c.execute("UPDATE fix_list SET status = ? WHERE id = ?", (nxt, fix_id))
+async def toggle_fix_done(project_id: str, fix_id: int) -> bool:
+    where = {"id": fix_id, "project_id": project_id}
+    rows = await _db("select", "fix_list", where)
+    if rows:
+        await _db("update", "fix_list", where, {"status": "done" if rows[0]["status"] == "open" else "open"})
+    return bool(rows)
 
 
 async def generate_coach_advice(project_id: str, funnel: Dict[str, int]) -> Dict[str, Any]:
-    with _conn() as c:
-        proj = c.execute("SELECT name, description FROM projects WHERE id = ?", (project_id,)).fetchone()
-        fixes = [dict(r) for r in c.execute("SELECT issue, ai_suggestion FROM fix_list WHERE project_id = ? LIMIT 2", (project_id,)).fetchall()]
+    proj = (await _db("select", "projects", {"id": project_id}))[0]
+    fixes = [{"issue": f["issue"], "ai_suggestion": f["ai_suggestion"]}
+             for f in (await _db("select", "fix_list", {"project_id": project_id}, order="id ASC"))[:2]]
     sys_prompt = (
         "You are a concise growth & UX coach. Given funnel numbers (sent, replied, tried, gave_feedback) and top issues, "
         "return ONLY valid JSON with keys: 'weakest_step' (1 sentence diagnosing why), 'two_fixes' (list of 2 short strings), "
@@ -367,15 +387,14 @@ async def run_fetch_agent(task: str, app_link: str, description: str, feedback_l
     clean_task = (task or "plan").strip().lower()
     if clean_task == "rank" and feedback_lines:
         fixes, model, ms = await rank_items_with_nebius(f"{app_link}: {description}", feedback_lines)
-        return {"agent": "First Ten Growth & Feedback Agent", "task": "rank", "output": {"fixes": fixes}, "model": model, "latency_ms": ms}
+        return {"agent": "Find-First Growth & Feedback Agent", "task": "rank", "output": {"fixes": fixes}, "model": model, "latency_ms": ms}
     name = app_link.replace("https://", "").replace("http://", "").split("/")[0] or "App"
     plan, model, ms = await generate_plan_payload(name, app_link, description)
-    return {"agent": "First Ten Growth & Feedback Agent", "task": "plan", "output": plan, "model": model, "latency_ms": ms}
+    return {"agent": "Find-First Growth & Feedback Agent", "task": "plan", "output": plan, "model": model, "latency_ms": ms}
 
 
-def get_global_metrics() -> Dict[str, int]:
-    with _conn() as c:
-        p = c.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
-        f = c.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
-        d = c.execute("SELECT COUNT(*) FROM fix_list WHERE status = 'done'").fetchone()[0]
-    return {"projects_created": p, "feedback_collected": f, "fixes_done": d}
+async def get_global_metrics() -> Dict[str, int]:
+    p, f, d = await asyncio.gather(
+        _db("select", "projects"), _db("select", "feedback"), _db("select", "fix_list", {"status": "done"})
+    )
+    return {"projects_created": len(p), "feedback_collected": len(f), "fixes_done": len(d)}
