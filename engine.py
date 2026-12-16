@@ -137,20 +137,21 @@ async def _call_nebius_json(system_prompt: str, user_prompt: str) -> Tuple[Optio
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.25,
-        "max_tokens": 900,
+        "max_tokens": 1600,
         "response_format": {"type": "json_object"},
     }
+    if LLM_MODEL.startswith("openai/gpt-oss"):
+        payload["reasoning_effort"] = "low"
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=8.0) as client:
             resp = await client.post(LLM_BASE_URL, headers=headers, json=payload)
             resp.raise_for_status()
             raw = resp.json()["choices"][0]["message"]["content"]
             parsed = json.loads(raw)
             ms = max(1, int((time.perf_counter() - t0) * 1000))
             return parsed, LLM_MODEL, ms
-    except Exception:
-        ms = max(1, int((time.perf_counter() - t0) * 1000))
-        return None, f"{LLM_MODEL} (fallback)", ms
+    except Exception as exc:
+        print("LLM call failed:", type(exc).__name__, str(exc)[:200])
 
 
 def _fallback_plan(name: str, link: str, description: str, target_users: str) -> Dict[str, Any]:
