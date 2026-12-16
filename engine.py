@@ -329,6 +329,13 @@ async def rank_items_with_nebius(app_context: str, feedback_lines: List[str]) ->
     parsed, model, ms = await _call_nebius_json(sys_prompt, user_prompt)
     if not parsed or not isinstance(parsed.get("fixes"), list) or len(parsed["fixes"]) == 0:
         return _fallback_rank(feedback_lines), model, ms
+    for fix in parsed["fixes"]:
+        if isinstance(fix, dict):
+            fix["quotes"] = [
+                quote for quote in fix.get("quotes", [])
+                if isinstance(quote, str) and quote.strip()
+                and any(quote in line for line in feedback_lines)
+            ]
     return parsed["fixes"], model, ms
 
 

@@ -43,7 +43,10 @@ def fixes_text(fixes) -> str:
 
 
 async def handle(sender: str, text: str) -> str:
+    text = re.sub(r"(?<!\w)@find-first\b", "", text, flags=re.I).strip()
     cmd = re.match(r"\s*(rank|feedback|funnel)\b\s*([0-9a-f]{12})?\s*:?\s*(.*)", text, re.I | re.S)
+    if cmd and not cmd.group(2) and re.search(r"https?://", text, re.I):
+        cmd = None
     if cmd:
         verb, token, rest = cmd.group(1).lower(), cmd.group(2) or LAST.get(sender), cmd.group(3).strip()
         proj = await engine.get_project_by_token(token) if token else None
@@ -65,7 +68,6 @@ async def handle(sender: str, text: str) -> str:
         else:
             res = await engine.recompute_fixes(proj["id"])
         return fixes_text(res["fixes"])
-
     url = re.search(r"(https?://\S+|\b[\w-]+(\.[\w-]+)*\.(com|app|dev|io|in|ai|org|net|co|xyz)\b(/\S*)?)", text, re.I)
     if not url:
         return HELP
@@ -97,7 +99,7 @@ async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
         return
     track_shipmas_user(sender)
     try:
-        reply = await asyncio.wait_for(handle(sender, text), timeout=15)
+        reply = await asyncio.wait_for(handle(sender, text), timeout=13)
     except asyncio.TimeoutError:
         reply = "Find-First took too long. Please send that again."
     except Exception as exc:
