@@ -100,4 +100,4 @@ python agent.py
 
 Find-First isn't just a chatbot that gives generic marketing advice—it gives builders a **working job they would actually pay for**: auditing the live link, writing outreach in the languages their users speak, collecting real tester feedback with zero sign-up friction, and turning that feedback into the next version they ship.
 
-Built by **Adit Agrawal** & **Pooja Mendapara** for **Merry Shipmas (Fetch.ai Track)**.
+Built by **Pooja Mendapara** & **Adit Agrawal** for **Merry Shipmas (Fetch.ai Track)**.
