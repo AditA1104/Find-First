@@ -492,6 +492,6 @@ async def api_fetch_agent(request: Request) -> JSONResponse:
     return JSONResponse(res)
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health() -> JSONResponse:
     return JSONResponse({"ok": True, **(await get_global_metrics())})
