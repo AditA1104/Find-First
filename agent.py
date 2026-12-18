@@ -21,7 +21,7 @@ BASE = os.getenv("TESTER_BASE_URL", "http://localhost:8000").rstrip("/")
 LAST: dict = {}  # sender -> private token (cleared on restart)
 
 HELP = (
-    "**Find-First** helps you get your first 10 users.\n\n"
+    "**Find-First** helps you get your first real users.\n\n"
     "- Send your app link and one line about it, e.g. `https://myapp.com - flashcards for exam revision`\n"
     "- `rank <code>` ranks tester feedback\n"
     "- `feedback <code>: your pasted comments`, one per line\n"
@@ -36,11 +36,43 @@ def fixes_text(fixes) -> str:
     for f in fixes[:5]:
         quotes = "; ".join(f'"{q}"' for q in f.get("quotes", [])[:2])
         out.append(
-            f"**{f.get('rank_bucket', 'Next')}: {f.get('issue', '')}** ({f.get('quote_count', 1)})\n"
+            f"**{f.get('rank_bucket', 'Next')}: {f.get('issue', '')}** ({f.get('quote_count', 1)})\n\n"
             f"Users said: {quotes}\nAI suggests: {f.get('ai_suggestion', '')}"
         )
     return "\n\n".join(out)
 
+def format_plan_reply(proj: dict, tester: str, workspace: str) -> str:
+    plan = proj.get("plan") or {}
+    goal = (plan.get("goal") or "").strip()
+    groups = []
+
+    for i, g in enumerate(plan.get("groups", [])[:3], 1):
+        name = (g.get("group_name") or "").strip()
+        why = (g.get("why_they_care") or "").strip()
+        where = (g.get("where_to_find") or "").strip()
+        dm = (g.get("english_message") or "").replace("{tester_link}", tester).replace(tester, "").strip()
+
+        block = [f"**{i}. {name}**"]
+        if why:
+            block.append(why)
+        if where:
+            block.append(f"Where: {where}")
+        if dm:
+            block.append(f"DM: {dm}")
+        groups.append("\n\n".join(block))
+
+    parts = ["**Find-First plan**"]
+    if goal:
+        parts.append(f"Goal: {goal}")
+    if groups:
+        parts.extend(groups)
+
+    parts.append(
+        f"Tester link (share this): {tester}\n\n"
+        f"Private workspace (keep secret): {workspace}\n\n"
+        f"Project code: {proj['private_token']}"
+    )
+    return "\n\n".join(parts)
 
 async def handle(sender: str, text: str) -> str:
     text = re.sub(r"(?<!\w)@find-first\b", "", text, flags=re.I).strip()
@@ -59,7 +91,7 @@ async def handle(sender: str, text: str) -> str:
                 return "Send four numbers: sent, replied, tried, feedback."
             funnel = dict(zip(engine.STATUSES, nums))
             a = await engine.generate_coach_advice(proj["id"], funnel)
-            fixes = "\n".join(f"- {x}" for x in a.get("two_fixes", []))
+            fixes = "\n\n".join(f"- {x}" for x in a.get("two_fixes", []))
             link = f"{BASE}/t/{proj['id']}"
             return (f"**Weakest step:** {a.get('weakest_step', '')}\n\n{fixes}\n\n"
                     f"**Updated message:** {a.get('updated_message', '').replace('{tester_link}', link)}")
@@ -76,16 +108,8 @@ async def handle(sender: str, text: str) -> str:
     proj = await engine.create_project("", link, desc[:300])
     LAST[sender] = proj["private_token"]
     tester = f"{BASE}/t/{proj['id']}"
-    plan = proj["plan"]
-    groups = "\n\n".join(
-        f"**{i}. {g.get('group_name', '')}**\n{g.get('why_they_care', '')}\nWhere: {g.get('where_to_find', '')}\n"
-        f"English: {g.get('english_message', '').replace('{tester_link}', tester)}\n"
-        f"Hinglish: {g.get('hinglish_message', '').replace('{tester_link}', tester)}"
-        for i, g in enumerate(plan.get("groups", [])[:3], 1)
-    )
-    return (f"**Find-First plan**\nLive link check: {plan.get('link_check', '')}\nGoal: {plan.get('goal', '')}\n\n{groups}\n\n"
-            f"Tester link (share this): {tester}\nPrivate workspace (keep secret): {BASE}/p/{proj['private_token']}\n"
-            f"Project code: {proj['private_token']}\nModel: {proj['last_model']} ({proj['last_latency_ms']} ms)")
+    workspace = f"{BASE}/p/{proj['private_token']}"
+    return format_plan_reply(proj, tester, workspace)
 
 
 chat = Protocol(spec=chat_protocol_spec)
