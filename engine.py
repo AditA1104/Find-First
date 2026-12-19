@@ -192,6 +192,7 @@ async def generate_plan_payload(name: str, link: str, description: str, target_u
         "  * 'group_name': short title\n"
         "  * 'why_they_care': 1 crisp sentence\n"
         "  * 'where_to_find': ONLY generic types of places (e.g. 'class WhatsApp groups', 'college club Discord servers', 'local founder groups'). NEVER invent specific community names, people, or URLs.\n"
+        "  * Both messages must briefly explain what the app does using the builder's description. Do not invent features.\n"
         "  * 'english_message': short personal 2-sentence DM including literal '{tester_link}'\n"
         "  * 'hinglish_message': short natural Hinglish 2-sentence DM including literal '{tester_link}'"
     )

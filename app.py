@@ -1173,9 +1173,9 @@ async def workspace(private_token: str, request: Request) -> str:
     </div>
     <p style="color:var(--muted);margin:4px 0 12px;">{e(proj['description'])}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button onclick="navigator.clipboard.writeText('{tester_url}');alert('Public Tester Link copied!')">Copy Public Tester Link ({tester_url})</button>
+     <button type="button" data-copy="{e(tester_url)}" onclick="copyLink(this)">Copy Public Tester Link</button>
       <a href="{tester_url}" target="_blank"><button type="button" class="btn-sm" style="padding:9px 13px;">Open Tester Page ↗</button></a>
-      <button type="button" class="btn-sm" style="padding:9px 13px;" onclick="navigator.clipboard.writeText('{priv_url}');alert('Private workspace link copied!')">Copy Private Workspace Link</button>
+      <button type="button" class="btn-sm" style="padding:9px 13px;" data-copy="{e(priv_url)}" onclick="copyLink(this)">Copy Private Workspace Link</button>
     </div>
   </div>
 
@@ -1215,6 +1215,20 @@ async def workspace(private_token: str, request: Request) -> str:
   </div>
 
   <script>
+      async function copyLink(button) {{
+      const originalText = button.textContent;
+
+      try {{
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.textContent = "Copied ✓";
+      }} catch (error) {{
+        button.textContent = "Could not copy";
+      }}
+
+      setTimeout(() => {{
+        button.textContent = originalText;
+      }}, 1500);
+    }}
     function copyTxt(btn) {{
       const txt = btn.parentElement.querySelector('.mtxt').textContent;
       navigator.clipboard.writeText(txt);
