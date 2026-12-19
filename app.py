@@ -514,7 +514,7 @@ input, textarea, select {
 }
 
 .plan-card input:focus {
-  outline: 3px solid #c5a9d5;
+  outline: 3px solid #91b99a;
   outline-offset: 2px;
 }
 
@@ -871,7 +871,47 @@ button,
 .workspace-page > .card:hover {
   border-color: #476f60;
 }
+/* Mobile layout fixes */
+@media (max-width: 600px) {
+  input,
+  textarea,
+  select {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
 
+  textarea {
+    width: 100%;
+    resize: vertical;
+  }
+
+  .card,
+  .subcard,
+  .msg-box {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  .try-btn {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .row,
+  .funnel {
+    flex-wrap: wrap;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 </style>"""
 
 
