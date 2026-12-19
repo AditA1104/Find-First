@@ -1170,7 +1170,6 @@ async def workspace(private_token: str, request: Request) -> str:
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <h2 style="margin:0;">{e(proj['name'])}</h2>
-      <span style="font-size:12px;color:var(--accent);">Model: {e(proj['last_model'])} · {proj['last_latency_ms']}ms</span>
     </div>
     <p style="color:var(--muted);margin:4px 0 12px;">{e(proj['description'])}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
