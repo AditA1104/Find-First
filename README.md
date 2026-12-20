@@ -11,7 +11,7 @@
 
 * **Live Web App:** https://find-first.onrender.com
 * **ASI:One Agent:** https://asi1.ai/ai/find-first
-* **Agentverse Profile:** https://agentverse.ai/agents/details/agent1qwuk86jzuz20qzxytjkcgptu5efwgw3ylw0s2kt93q4ppq57ehst7kysu8f/profile
+* **Agentverse Profile:** https://agentverse.ai/agents/details/agent1qf9gdfxe3t3lxx77akz8en4cjn909yudyxr4mv5lj2kuf8nqnqaz54zktfs/playground/profile
 ---
 
 ## The Problem
