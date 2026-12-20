@@ -908,7 +908,303 @@ button,
     overflow-x: auto;
   }
 }
+
+/* ===== motion + mascot (additive) ===== */
+.art { background:#244237; border-color:#1f3329; }
+.m-spark { transform-box:fill-box; transform-origin:center; animation:fxtw 2.4s ease-in-out infinite; } .m-spark.s2 { animation-delay:-.8s; } .m-spark.s3 { animation-delay:-1.6s; }
+.m-lens { transform-box:fill-box; transform-origin:30% 40%; animation:fxlens 4s ease-in-out infinite; }
+#mascot:hover .m-lens { animation-duration:1s; }
+@keyframes fxtw { 0%,100%{transform:scale(.6) rotate(0);opacity:.5} 50%{transform:scale(1.15) rotate(20deg);opacity:1} }
+@keyframes fxlens { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-6deg) translateY(-2px)} }
+.fx-dot { background:#f0b8a4; } .fx-dot:nth-child(3n) { background:#f4ead9; } .fx-dot:nth-child(3n+1) { background:#a5d1b9; border:0; }
+
+.art { position:relative; overflow:hidden; min-height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }
+.art::before,.art::after { content:""; position:absolute; border:2px solid var(--ink); border-radius:50%; opacity:.18; animation:fxfloat 7s ease-in-out infinite; }
+.art::before { width:90px; height:90px; top:-24px; right:-18px; }
+.art::after { width:46px; height:46px; left:18px; top:64px; animation-delay:-3s; border-radius:12px; }
+#mascot { position:relative; width:190px; margin:0 auto -4px; cursor:pointer; touch-action:manipulation; animation:fxbob 3.4s ease-in-out infinite; transform-origin:50% 100%; }
+#mascot svg { width:100%; height:auto; overflow:visible; display:block; }
+#mascot.hop { animation:fxhop .6s ease-out; }
+.m-bubble { position:absolute; top:0; left:0; max-width:62%; background:#fff; border:1.5px solid var(--ink); border-radius:14px 14px 14px 4px; box-shadow:3px 4px 0 var(--ink); padding:8px 12px; font-size:13px; font-weight:400; z-index:2; transition:opacity .25s, transform .25s; }
+.m-bubble.swap { opacity:0; transform:translateY(6px); }
+.m-eye-white { fill:#fff; stroke:var(--ink); stroke-width:3; }
+.m-blink { transform-box:fill-box; transform-origin:center; animation:fxblink 4.2s infinite; }
+.m-arm { transform-box:fill-box; transform-origin:0% 100%; }
+#mascot:hover .m-arm,#mascot.hop .m-arm { animation:fxwave .5s ease-in-out 3; }
+.m-ant { transform-box:fill-box; transform-origin:50% 100%; animation:fxsway 2.6s ease-in-out infinite; }
+.fx-dot { position:absolute; width:9px; height:9px; border-radius:50%; background:var(--accent); pointer-events:none; left:50%; bottom:90px; animation:fxpop .8s ease-out forwards; }
+.fx-dot:nth-child(3n) { background:var(--ink); } .fx-dot:nth-child(3n+1) { background:#fff; border:1.5px solid var(--ink); }
+.hero h1 strong { background:linear-gradient(var(--lime),var(--lime)) 0 88%/0% 38% no-repeat; animation:fxmark 1s .5s ease-out forwards; }
+.note { animation:fxfloat 6s ease-in-out infinite; } .note + .note { animation-delay:-2.5s; }
+.band span { animation:fxpulse 3.2s ease-in-out infinite; } .band span:nth-of-type(2){animation-delay:.3s} .band span:nth-of-type(3){animation-delay:.6s} .band span:nth-of-type(4){animation-delay:.9s}
+.card.reveal,.band.reveal,.hero > div.reveal { opacity:0; transform:translateY(26px); transition:opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.reveal.in,.card.reveal.in,.band.reveal.in,.hero > div.reveal.in { opacity:1; transform:none; }
+.card.plan-card:hover,.card.agent-card:hover { transform:translateY(-3px) rotate(-.3deg); transition:transform .2s; }
+.hero button.btn-main,.hero > div:first-child button { animation:fxnudge 3.5s 2s ease-in-out infinite; }
+@keyframes fxfloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-9px) rotate(1.5deg)} }
+@keyframes fxbob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes fxhop { 0%{transform:translateY(0) scale(1,1)} 25%{transform:translateY(0) scale(1.1,.88)} 55%{transform:translateY(-34px) scale(.94,1.08)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes fxblink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.08)} }
+@keyframes fxwave { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-28deg)} }
+@keyframes fxsway { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+@keyframes fxmark { to { background-size:100% 38%; } }
+@keyframes fxpulse { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes fxnudge { 0%,90%,100%{transform:none} 93%{transform:rotate(-3deg) scale(1.04)} 96%{transform:rotate(3deg) scale(1.04)} }
+@keyframes fxpop { from{transform:translate(0,0) scale(1);opacity:1} to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0} }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .reveal { opacity:1 !important; transform:none !important; } .hero h1 strong { background-size:100% 38%; } }
+
+/* ===== Fi cursor ===== */
+@media (pointer:fine) {
+  body.fi-cursor, body.fi-cursor a, body.fi-cursor button, body.fi-cursor label, body.fi-cursor select, body.fi-cursor summary, body.fi-cursor [onclick] { cursor:none; }
+  body.fi-cursor input, body.fi-cursor textarea { cursor:text; }
+}
+#fi-cur { position:fixed; left:0; top:0; width:46px; height:46px; margin:10px 0 0 10px; pointer-events:none; z-index:99999; opacity:0; transition:opacity .2s; will-change:transform; }
+#fi-cur.on { opacity:1; } #fi-cur.txt { opacity:0; }
+#fi-cur svg { width:100%; height:100%; overflow:visible; transition:transform .15s; transform-origin:30% 30%; }
+#fi-cur.hot svg { transform:scale(1.3) rotate(-8deg); } #fi-cur.press svg { transform:scale(.8,.72); }
+#fi-dot { position:fixed; left:0; top:0; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#f0b8a4; border:1.5px solid #1f3329; pointer-events:none; z-index:99999; opacity:0; will-change:transform; }
+#fi-dot.on { opacity:1; } #fi-dot.txt { opacity:0; }
+
+/* ===== Fi searching loader ===== */
+.fi-load { position:fixed; inset:0; z-index:99990; display:none; align-items:center; justify-content:center; background:rgba(248,247,240,.9); backdrop-filter:blur(3px); }
+.fi-load.on { display:flex; }
+.fi-load-box { text-align:center; background:#fff; border:1.5px solid var(--ink); border-radius:20px; box-shadow:4px 5px 0 var(--ink); padding:26px 34px; max-width:320px; }
+.fi-load svg { width:130px; height:130px; overflow:visible; animation:fxbob 1.6s ease-in-out infinite; }
+.ls-lens { transform-box:fill-box; transform-origin:50% 50%; animation:fxsearch 1.8s ease-in-out infinite; }
+.fi-load p { margin:10px 0 4px; font-weight:600; min-height:1.5em; }
+.fi-load small { color:var(--muted); }
+@keyframes fxsearch { 0%,100%{transform:rotate(-14deg) translate(-6px,2px)} 50%{transform:rotate(14deg) translate(8px,-6px)} }
+
+/* ===== first 10 progress ===== */
+.ten-row { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
+.ten-dot { width:28px; height:28px; border-radius:50%; border:1.5px solid var(--ink); background:#fff; position:relative; }
+.ten-dot.on { background:var(--accent); animation:fxdot .5s calc(var(--i) * .12s) backwards cubic-bezier(.3,1.6,.5,1); }
+.ten-dot.on::after { content:"✓"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:14px; font-weight:700; }
+.ten-msg { font-weight:600; margin:0 0 4px; }
+.ten-card.full .ten-dot.on { background:var(--ok); animation:fxdot .5s calc(var(--i) * .12s) backwards cubic-bezier(.3,1.6,.5,1), fxwiggle .6s 1.4s 2; }
+@keyframes fxdot { from { transform:scale(0); } to { transform:scale(1); } }
+@keyframes fxwiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg)} 75%{transform:rotate(12deg)} }
+
+/* ===== Fi toast ===== */
+.fi-toast { position:fixed; right:18px; bottom:18px; z-index:99980; display:flex; align-items:flex-end; gap:6px; max-width:340px; pointer-events:none; opacity:0; transform:translateY(24px) scale(.9); transition:opacity .3s, transform .35s cubic-bezier(.3,1.5,.5,1); }
+.fi-toast.on { opacity:1; transform:none; }
+.fi-toast svg { width:78px; height:78px; flex:none; overflow:visible; animation:fxbob 1.4s ease-in-out infinite; }
+.fi-toast .ft-msg { position:relative; background:#fff; border:1.5px solid var(--ink); border-radius:14px 14px 4px 14px; box-shadow:3px 4px 0 var(--ink); padding:10px 14px; font-weight:600; font-size:14px; margin-bottom:26px; }
+.fi-toast .fx-dot { bottom:50px; left:40px; }
+
+/* ===== slide-in fixes ===== */
+.fix-item { animation:fxslide .5s calc(var(--n, 1) * .14s) backwards cubic-bezier(.2,.8,.2,1); }
+@keyframes fxslide { from { opacity:0; transform:translateX(-26px); } to { opacity:1; transform:none; } }
+
+/* ===== steps ===== */
+.steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-top:22px; text-align:left; }
+.step { background:#f4ead9; color:var(--ink); border-radius:16px; padding:16px; transition:transform .2s; }
+.step:hover { transform:translateY(-4px) rotate(-.6deg); }
+.step b { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; margin-bottom:10px; }
+.step h3 { margin:0 0 4px; font-size:17px; }
+.step p { margin:0; font-size:14px; color:var(--muted); }
+/* ===== christmas ===== */
+.fi-hat { display:none; } html.xmas .fi-hat { display:inline; }
+html.xmas .fi-flag, html.xmas .m-arm { display:none; }
+.xmas-btn { position:fixed; left:14px; bottom:14px; z-index:99970; font:600 13px Lexend,system-ui,sans-serif; background:#fff; color:var(--ink); border:1.5px solid var(--ink); border-radius:99px; padding:7px 14px; box-shadow:2px 3px 0 var(--ink); cursor:pointer; margin:0; }
+html.xmas .xmas-btn { background:#c8352f; color:#fff; }
+.xmas-snow { position:fixed; inset:0; pointer-events:none; z-index:99960; overflow:hidden; }
+.xmas-snow i { position:absolute; top:-12px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(36,66,55,.25); animation:fxsnow linear infinite; }
+.xmas-lights { position:fixed; top:0; left:0; right:0; height:18px; z-index:99965; pointer-events:none; background:radial-gradient(circle at 10px 9px,#e0443e 5px,transparent 6px) 0 0/60px 18px,radial-gradient(circle at 30px 9px,#3fae6a 5px,transparent 6px) 0 0/60px 18px,radial-gradient(circle at 50px 9px,#f2c14e 5px,transparent 6px) 0 0/60px 18px; animation:fxtwinkle 1.6s ease-in-out infinite alternate; }
+@keyframes fxsnow { to { transform:translate(var(--sx,20px),108vh); } }
+@keyframes fxtwinkle { from { opacity:.55; } to { opacity:1; } }
 </style>"""
+
+
+FX_JS = r"""
+(function(){
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var m = document.getElementById('mascot'), bub = document.getElementById('m-bubble');
+  if (m) {
+    var pupils = m.querySelectorAll('.pupil'), mouth = document.getElementById('m-mouth');
+    function look(x, y) {
+      pupils.forEach(function(p) {
+        var r = p.parentNode.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(7, d / 18);
+        p.setAttribute('transform', 'translate(' + (dx / d * k).toFixed(1) + ' ' + (dy / d * k).toFixed(1) + ')');
+      });
+    }
+    document.addEventListener('pointermove', function(e) { look(e.clientX, e.clientY); });
+    function say(t) {
+      if (!bub || bub.textContent === t) return;
+      bub.classList.add('swap');
+      setTimeout(function() { bub.textContent = t; bub.classList.remove('swap'); }, 230);
+    }
+    var tips = ['Paste your app link and I’ll plan your first 10 users.', 'Try “Fill Demo Project” if you’re just looking.', 'Ask 10 people, not 1000. One at a time.', 'Feedback in, ranked fixes out.'], i = 0;
+    if (!rm) setInterval(function() { i = (i + 1) % tips.length; say(tips[i]); }, 5000);
+    m.addEventListener('click', function() {
+      m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
+      setTimeout(function() { m.classList.remove('hop'); }, 700);
+      if (mouth) { mouth.setAttribute('d', 'M84 148 Q100 178 116 148 Q100 158 84 148Z'); setTimeout(function() { mouth.setAttribute('d', 'M82 150 Q100 170 118 150'); }, 900); }
+      var art = m.parentNode;
+      for (var n = 0; n < 12 && !rm; n++) {
+        var s = document.createElement('span'); s.className = 'fx-dot';
+        var ang = Math.PI * (1 + Math.random()), dist = 50 + Math.random() * 90;
+        s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px'); s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+        s.style.marginLeft = (Math.random() * 40 - 20).toFixed(0) + 'px';
+        art.appendChild(s); setTimeout(function(el) { el.remove(); }.bind(null, s), 900);
+      }
+      say('Yay! Now paste your link below.');
+    });
+    [['link', 'Make sure the link is public.'], ['desc', 'One line: what it does, who it helps.'], ['name', 'Start with your app’s name.']].forEach(function(p) {
+      var el = document.getElementById(p[0]); if (el) el.addEventListener('focus', function() { say(p[1]); });
+    });
+    var go = document.getElementById('go-btn'); if (go) go.addEventListener('mouseenter', function() { say('Ready? Let’s go!'); });
+  }
+  var els = document.querySelectorAll('.card, .band, .hero > div');
+  if ('IntersectionObserver' in window && !rm) {
+    var io = new IntersectionObserver(function(es) { es.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: .12 });
+    els.forEach(function(el) { el.classList.add('reveal'); io.observe(el); });
+    setTimeout(function() { els.forEach(function(el) { el.classList.add('in'); }); }, 2500);
+  }
+})();
+
+(function(){
+  var box = document.createElement('div'); box.className = 'fi-load'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+  box.innerHTML = '<div class="fi-load-box"><svg viewBox="0 0 70 70" aria-hidden="true"><line class="fi-flag" x1="26" y1="22" x2="26" y2="6" stroke="#f4ead9" stroke-width="2.5" stroke-linecap="round"/><rect class="fi-flag" x="26" y="3" width="15" height="9" rx="1.5" fill="#f0b8a4" stroke="#1f3329" stroke-width="1.5"/><ellipse cx="33" cy="42" rx="26" ry="21" fill="#a5d1b9" stroke="#f4ead9" stroke-width="2.5"/><circle cx="21" cy="40" r="6" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle cx="22" cy="41" r="2.6" fill="#1f3329"/><g class="ls-lens"><line x1="54" y1="52" x2="64" y2="64" stroke="#1f3329" stroke-width="6" stroke-linecap="round"/><line x1="54" y1="52" x2="64" y2="64" stroke="#f0b8a4" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="42" r="14" fill="#f0b8a4" stroke="#1f3329" stroke-width="2"/><circle cx="46" cy="42" r="9" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle cx="47" cy="42" r="4" fill="#1f3329"/></g><g class="fi-hat"><path d="M30 27 Q38 -4 58 12 Q48 12 52 27Z" fill="#c8352f" stroke="#1f3329" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 28 Q41 34 54 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="12" r="4.5" fill="#fff" stroke="#1f3329" stroke-width="1.2"/></g></svg><p id="fi-load-msg">Fi is on the case…</p><small>This takes a few seconds.</small></div>';
+  document.body.appendChild(box);
+  var msg = box.querySelector('#fi-load-msg'), steps = ['Checking your link…', 'Working out who needs this…', 'Finding where they hang out…', 'Writing your messages…', 'Almost there…'], i = 0, t = null;
+  window.fiSearch = {
+    start: function() { i = 0; msg.textContent = steps[0]; box.classList.add('on'); clearInterval(t); t = setInterval(function() { i = Math.min(i + 1, steps.length - 1); msg.textContent = steps[i]; }, 2200); },
+    stop: function() { clearInterval(t); box.classList.remove('on'); },
+    done: function() { clearInterval(t); msg.textContent = 'Got it! Opening your plan…'; }
+  };
+})();
+"""
+
+CURSOR_JS = r"""
+(function(){
+  if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = document.createElement('div'); cur.id = 'fi-cur'; cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML = '<svg viewBox="0 0 70 70"><line class="fi-flag" x1="26" y1="22" x2="26" y2="6" stroke="#f4ead9" stroke-width="2.5" stroke-linecap="round"/><rect class="fi-flag" x="26" y="3" width="15" height="9" rx="1.5" fill="#f0b8a4" stroke="#1f3329" stroke-width="1.5"/><ellipse cx="33" cy="42" rx="26" ry="21" fill="#a5d1b9" stroke="#f4ead9" stroke-width="2.5"/><circle cx="21" cy="40" r="6" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle id="fc-p1" cx="22" cy="41" r="2.6" fill="#1f3329"/><line x1="54" y1="52" x2="64" y2="64" stroke="#1f3329" stroke-width="6" stroke-linecap="round"/><line x1="54" y1="52" x2="64" y2="64" stroke="#f0b8a4" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="42" r="14" fill="#f0b8a4" stroke="#1f3329" stroke-width="2"/><circle cx="46" cy="42" r="9" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle id="fc-p2" cx="47" cy="42" r="4" fill="#1f3329"/><g class="fi-hat"><path d="M30 27 Q38 -4 58 12 Q48 12 52 27Z" fill="#c8352f" stroke="#1f3329" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 28 Q41 34 54 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="12" r="4.5" fill="#fff" stroke="#1f3329" stroke-width="1.2"/></g></svg>';
+  var dot = document.createElement('div'); dot.id = 'fi-dot';
+  document.body.appendChild(cur); document.body.appendChild(dot);
+  var p1 = cur.querySelector('#fc-p1'), p2 = cur.querySelector('#fc-p2');
+  var tx = -100, ty = -100, x = -100, y = -100, started = false;
+  function frame() {
+    var k = rm ? 1 : 0.22, dx = tx - x, dy = ty - y;
+    x += dx * k; y += dy * k;
+    cur.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    var d = Math.hypot(dx, dy) || 1, s = Math.min(1.6, d / 40);
+    p1.setAttribute('transform', 'translate(' + (dx / d * s).toFixed(1) + ' ' + (dy / d * s).toFixed(1) + ')');
+    p2.setAttribute('transform', 'translate(' + (dx / d * s * 1.6).toFixed(1) + ' ' + (dy / d * s * 1.6).toFixed(1) + ')');
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('pointermove', function(e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    tx = e.clientX; ty = e.clientY;
+    if (!started) { started = true; x = tx; y = ty; document.body.classList.add('fi-cursor'); cur.classList.add('on'); dot.classList.add('on'); requestAnimationFrame(frame); }
+    dot.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
+    var t = e.target;
+    var txt = t.closest && t.closest('input, textarea, select');
+    cur.classList.toggle('txt', !!txt); dot.classList.toggle('txt', !!txt);
+    cur.classList.toggle('hot', !!(t.closest && t.closest('a, button, [onclick], summary, label')));
+  });
+  document.addEventListener('pointerdown', function() { cur.classList.add('press'); });
+  document.addEventListener('pointerup', function() { cur.classList.remove('press'); });
+  document.documentElement.addEventListener('mouseleave', function() { cur.classList.remove('on'); dot.classList.remove('on'); });
+  document.documentElement.addEventListener('mouseenter', function() { if (started) { cur.classList.add('on'); dot.classList.add('on'); } });
+})();
+
+(function(){
+  var c = document.querySelector('.ten-card');
+  if (!c || +c.dataset.count < 10) return;
+  c.classList.add('full');
+  var key = 'ten-' + c.dataset.pid, seen = false;
+  try { seen = sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) {}
+  if (seen || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  setTimeout(function() {
+    for (var n = 0; n < 24; n++) {
+      var s = document.createElement('span'); s.className = 'fx-dot';
+      var ang = Math.PI * (1 + Math.random()), d = 60 + Math.random() * 120;
+      s.style.cssText = 'position:absolute;left:' + (10 + Math.random() * 80) + '%;top:60%;--dx:' + (Math.cos(ang) * d).toFixed(0) + 'px;--dy:' + (Math.sin(ang) * d).toFixed(0) + 'px';
+      c.style.position = 'relative'; c.appendChild(s); setTimeout(function(el) { el.remove(); }.bind(null, s), 900);
+    }
+  }, 1400);
+})();
+
+(function(){
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, timer = null, toast = null;
+  var SVG = '<svg viewBox="0 0 70 70" aria-hidden="true"><line class="fi-flag" x1="26" y1="22" x2="26" y2="6" stroke="#f4ead9" stroke-width="2.5" stroke-linecap="round"/><rect class="fi-flag" x="26" y="3" width="15" height="9" rx="1.5" fill="#f0b8a4" stroke="#1f3329" stroke-width="1.5"/><ellipse cx="33" cy="42" rx="26" ry="21" fill="#a5d1b9" stroke="#f4ead9" stroke-width="2.5"/><circle cx="21" cy="40" r="6" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle cx="22" cy="41" r="2.6" fill="#1f3329"/><path d="M20 53 Q31 62 44 52" fill="none" stroke="#1f3329" stroke-width="2.2" stroke-linecap="round"/><line x1="54" y1="52" x2="64" y2="64" stroke="#1f3329" stroke-width="6" stroke-linecap="round"/><line x1="54" y1="52" x2="64" y2="64" stroke="#f0b8a4" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="42" r="14" fill="#f0b8a4" stroke="#1f3329" stroke-width="2"/><circle cx="46" cy="42" r="9" fill="#fff" stroke="#1f3329" stroke-width="1.6"/><circle cx="47" cy="42" r="4" fill="#1f3329"/><g class="fi-hat"><path d="M30 27 Q38 -4 58 12 Q48 12 52 27Z" fill="#c8352f" stroke="#1f3329" stroke-width="1.6" stroke-linejoin="round"/><path d="M28 28 Q41 34 54 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="12" r="4.5" fill="#fff" stroke="#1f3329" stroke-width="1.2"/></g></svg>';
+  window.fiCheer = function(text) {
+    if (toast) toast.remove();
+    clearTimeout(timer);
+    toast = document.createElement('div'); toast.className = 'fi-toast'; toast.setAttribute('role', 'status');
+    toast.innerHTML = SVG + '<div class="ft-msg"></div>';
+    toast.querySelector('.ft-msg').textContent = text;
+    document.body.appendChild(toast);
+    requestAnimationFrame(function() { toast.classList.add('on'); });
+    for (var n = 0; n < 14 && !rm; n++) {
+      var s = document.createElement('span'); s.className = 'fx-dot';
+      var ang = Math.PI * (1 + Math.random()), d = 50 + Math.random() * 110;
+      s.style.setProperty('--dx', (Math.cos(ang) * d).toFixed(0) + 'px'); s.style.setProperty('--dy', (Math.sin(ang) * d).toFixed(0) + 'px');
+      toast.appendChild(s); setTimeout(function(el) { el.remove(); }.bind(null, s), 900);
+    }
+    var mine = toast;
+    timer = setTimeout(function() { mine.classList.remove('on'); setTimeout(function() { mine.remove(); }, 400); }, 4200);
+  };
+  var msg = null;
+  try { msg = sessionStorage.getItem('fi-cheer'); if (msg) sessionStorage.removeItem('fi-cheer'); } catch (e) {}
+  if (/[?&]new=1/.test(location.search)) {
+    msg = 'Your plan is ready! Share your tester link first.';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  if (msg) setTimeout(function() { window.fiCheer(msg); }, 600);
+})();
+
+(function(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.funnel .fbox strong').forEach(function(el) {
+    var end = parseInt(el.textContent, 10);
+    if (!(end > 0)) return;
+    var t0 = null;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / 800);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step); else el.textContent = end;
+    }
+    el.textContent = '0'; requestAnimationFrame(step);
+  });
+})();
+
+(function(){
+  var KEY = 'fi-xmas', root = document.documentElement, snow = null, lights = null;
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pref = null; try { pref = localStorage.getItem(KEY); } catch (e) {}
+  var on = pref ? pref === 'on' : new Date().getMonth() === 11;
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xmas-btn';
+  function apply() {
+    root.classList.toggle('xmas', on);
+    btn.textContent = on ? '🎄 Christmas mode: on' : '🎄 Christmas mode: off';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (snow) { snow.remove(); snow = null; }
+    if (lights) { lights.remove(); lights = null; }
+    if (!on) return;
+    lights = document.createElement('div'); lights.className = 'xmas-lights'; lights.setAttribute('aria-hidden', 'true'); document.body.appendChild(lights);
+    if (rm) return;
+    snow = document.createElement('div'); snow.className = 'xmas-snow'; snow.setAttribute('aria-hidden', 'true');
+    for (var n = 0; n < 34; n++) {
+      var f = document.createElement('i'), sz = 4 + Math.random() * 6;
+      f.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;opacity:' + (0.55 + Math.random() * 0.4).toFixed(2) + ';animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's;--sx:' + (Math.random() * 80 - 40).toFixed(0) + 'px';
+      snow.appendChild(f);
+    }
+    document.body.appendChild(snow);
+  }
+  btn.addEventListener('click', function() {
+    on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+    apply();
+    if (on && window.fiCheer) window.fiCheer('Merry Christmas! Fi has a new hat.');
+  });
+  document.body.appendChild(btn); apply();
+})();
+"""
 
 
 def e(value) -> str:
@@ -948,11 +1244,42 @@ async def home() -> str:
       <a href="#create-plan"><button type="button">Get started</button></a>
     </div>
     <div class="art" aria-hidden="true">
+      <div class="m-bubble" id="m-bubble">Hi! I’m Fi. Click me!</div>
+      <div id="mascot">
+        <svg viewBox="0 0 230 230" role="img">
+          <g class="m-spark"><path d="M24 60l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#f0b8a4"/></g>
+          <g class="m-spark s2"><path d="M204 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f0b8a4"/></g>
+          <g class="m-spark s3"><path d="M200 156l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f4ead9"/></g>
+          <ellipse cx="78" cy="212" rx="26" ry="10" fill="#1f3329" stroke="#f4ead9" stroke-width="3"/>
+          <ellipse cx="136" cy="212" rx="26" ry="10" fill="#1f3329" stroke="#f4ead9" stroke-width="3"/>
+          <line class="fi-flag" x1="84" y1="76" x2="84" y2="30" stroke="#f4ead9" stroke-width="4" stroke-linecap="round"/>
+          <g class="m-arm"><rect x="84" y="22" width="48" height="26" rx="3" fill="#f0b8a4" stroke="#1f3329" stroke-width="3"/><text x="108" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#1f3329" font-family="Lexend,sans-serif">1</text></g>
+          <ellipse cx="108" cy="148" rx="84" ry="68" fill="#a5d1b9" stroke="#f4ead9" stroke-width="5"/>
+          <ellipse cx="68" cy="104" rx="30" ry="11" fill="#fff" opacity=".28" transform="rotate(-18 68 104)"/>
+          <g class="m-blink"><circle class="m-eye-white" cx="68" cy="136" r="19"/><circle class="pupil" cx="70" cy="138" r="8" fill="#1f3329"/></g>
+          <path id="m-mouth" d="M70 168 Q98 184 128 164" fill="none" stroke="#1f3329" stroke-width="4" stroke-linecap="round"/>
+          <g class="m-lens">
+            <line x1="172" y1="158" x2="206" y2="196" stroke="#1f3329" stroke-width="16" stroke-linecap="round"/>
+            <line x1="172" y1="158" x2="206" y2="196" stroke="#f0b8a4" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="150" cy="130" r="42" fill="#f0b8a4" stroke="#1f3329" stroke-width="4"/>
+            <circle cx="150" cy="130" r="31" fill="#f4ead9" stroke="#1f3329" stroke-width="3"/>
+            <g class="m-blink"><circle class="m-eye-white" cx="150" cy="130" r="25"/><circle class="pupil" cx="153" cy="130" r="12" fill="#1f3329"/><circle cx="148" cy="124" r="3.5" fill="#fff"/></g>
+          </g>
+        <g class="fi-hat"><path d="M78 92 Q92 24 150 56 Q124 54 134 94Z" fill="#c8352f" stroke="#1f3329" stroke-width="3.5" stroke-linejoin="round"/><path d="M72 95 Q108 110 142 93" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="152" cy="56" r="11" fill="#fff" stroke="#1f3329" stroke-width="3"/></g></svg>
+      </div>
       <div class="note">Tester: “Where do I click first?”</div>
       <div class="note">Fix first: unclear first screen</div>
     </div>
   </div>
-  <div class="band" id="how-it-works"><h2>How it works</h2><span>Plan</span><span>Reach out</span><span>Collect feedback</span><span>Fix and repeat</span></div>
+  <div class="band" id="how-it-works">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Plan</h3><p>Paste your link and get your audience, with places to find them.</p></div>
+      <div class="step"><b>2</b><h3>Reach out</h3><p>Copy short, personal messages in English or Hinglish.</p></div>
+      <div class="step"><b>3</b><h3>Collect feedback</h3><p>Share your tester link. No login needed.</p></div>
+      <div class="step"><b>4</b><h3>Fix and repeat</h3><p>See what to fix first, then ask the next 10.</p></div>
+    </div>
+  </div>
 
   <div class="card plan-card" id="create-plan">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1008,7 +1335,9 @@ Loaded a bit slow on mobile data</textarea>
       if (!link || !description) {{ alert("Enter both your app link and a 1-line description."); return; }}
       const btn = document.getElementById('go-btn');
       btn.disabled = true; btn.textContent = "Generating plan...";
-      const r = await fetch('/api/projects', {{
+      if (window.fiSearch) fiSearch.start();
+      let r;
+      try {{ r = await fetch('/api/projects', {{
         method: 'POST',
         headers: {{ 'Content-Type': 'application/json' }},
         body: JSON.stringify({{
@@ -1017,9 +1346,17 @@ Loaded a bit slow on mobile data</textarea>
           description,
           target_users: document.getElementById('target').value.trim()
         }})
-      }});
-      const d = await r.json();
-      window.location.href = `/p/${{d.private_token}}`;
+      }}); }} catch (err) {{ r = {{ ok: false }}; }}
+      let d = {{}};
+      try {{ d = await r.json(); }} catch (err) {{ d = {{}}; }}
+      if (!r.ok || !d.private_token) {{
+        if (window.fiSearch) fiSearch.stop();
+        btn.disabled = false; btn.textContent = "Try again →";
+        alert("Something went wrong. Please check your link and try again.");
+        return;
+      }}
+      if (window.fiSearch) fiSearch.done();
+      window.location.href = `/p/${{d.private_token}}?new=1`;
     }}
 
         async function testAgent() {{
@@ -1078,6 +1415,7 @@ Loaded a bit slow on mobile data</textarea>
       }}
     }}
   </script>
+<script>{FX_JS}{CURSOR_JS}</script>
 </body>
 </html>"""
 
@@ -1093,6 +1431,17 @@ async def workspace(private_token: str, request: Request) -> str:
     priv_url = f"{base}/p/{private_token}"
     plan = proj["plan"]
     link_check = e(plan.get("link_check", ""))
+    fb_count = len(proj["feedback"])
+    shown = min(fb_count, 10)
+    dots_html = "".join(
+        f'<span class="ten-dot{" on" if n < shown else ""}" style="--i:{n}"></span>' for n in range(10)
+    )
+    if fb_count == 0:
+        ten_msg = "No responses yet. Share your tester link to light the first dot."
+    elif fb_count < 10:
+        ten_msg = f"{fb_count} of 10 responses. {10 - fb_count} to go."
+    else:
+        ten_msg = "10 of 10! You have your first 10 responses. Now fix the top issue."
 
     groups = plan.get("groups", [])
     groups_html = ""
@@ -1163,7 +1512,7 @@ async def workspace(private_token: str, request: Request) -> str:
         done_style = "opacity:0.5;text-decoration:line-through;" if fx["status"] == "done" else ""
         chk = "checked" if fx["status"] == "done" else ""
         fixes_html += f"""
-        <div class="subcard" style="{done_style}">
+        <div class="subcard fix-item" style="--n:{rank};{done_style}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
            <span><strong>#{rank}</strong> · <span class="tag">{e(fx['rank_bucket'])}</span> <strong>{e(fx['issue'])}</strong> — {e(fx['quote_count'])} comment(s)</span>
             <label style="font-size:13px;cursor:pointer;"><input type="checkbox" {chk} onchange="toggleFix({fx['id']})" /> Done</label>
@@ -1235,6 +1584,13 @@ async def workspace(private_token: str, request: Request) -> str:
     </div>
   </div>
 
+  <div class="card ten-card" data-count="{fb_count}" data-pid="{e(proj['id'])}">
+    <h3 style="margin-top:0;">Your first 10</h3>
+    <div class="ten-row" role="img" aria-label="{fb_count} of 10 feedback responses">{dots_html}</div>
+    <p class="ten-msg" aria-live="polite">{ten_msg}</p>
+    <p style="font-size:12px;color:var(--muted);margin:0;">Counts tester-page and pasted responses.</p>
+  </div>
+
   <div class="card">
     <h3 style="margin-top:0;">1. Ranked Fix List ({len(proj['feedback'])} tester responses)</h3>
     {fixes_html}
@@ -1300,7 +1656,9 @@ async def workspace(private_token: str, request: Request) -> str:
       location.reload();
     }}
     async function toggleFix(id) {{
+      const wasChecked = !!(document.activeElement && document.activeElement.checked);
       await fetch(`/api/projects/{private_token}/fixes/${{id}}/toggle`, {{ method: 'POST' }});
+      try {{ if (wasChecked) sessionStorage.setItem('fi-cheer', 'Fix shipped! Nice work.'); }} catch (err) {{}}
       location.reload();
     }}
     async function addOut() {{
@@ -1330,6 +1688,7 @@ async def workspace(private_token: str, request: Request) -> str:
       box.innerHTML = `<strong>Weakest step:</strong> ${{x(d.weakest_step)}}<br/><strong>Fix these 2 things:</strong> ${{x(d.two_fixes.join(' · '))}}<br/><strong>Updated message:</strong> ${{x(msg)}} <div style="font-size:11px;color:var(--accent);margin-top:4px;">Model: ${{x(d.model)}} · ${{d.latency_ms}}ms</div>`;
     }}
   </script>
+<script>{CURSOR_JS}</script>
 </body>
 </html>"""
 
@@ -1400,10 +1759,12 @@ async def tester_page(project_id: str) -> str:
         method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify(payload)
       }});
       if (r.ok) {{
+        if (window.fiCheer) fiCheer("Thank you! Your feedback helps this builder.");
         document.getElementById('fcard').innerHTML = "<h3 style='color:var(--ok);margin-top:0;'>Feedback sent!</h3><p>Want your own tester link? <a href='/' style='color:var(--accent);'>Create one on Find-First →</a></p>";
       }}
     }}
   </script>
+<script>{CURSOR_JS}</script>
 </body>
 </html>"""
 
