@@ -1824,7 +1824,7 @@ async def workspace(private_token: str, request: Request) -> str:
     {fixes_html}
     <div style="margin-top:12px;">
       <textarea id="paste-fb" rows="3" style="width:100%;box-sizing:border-box;" placeholder="Paste messy WhatsApp feedback (one comment per line)..."></textarea>
-      <button style="margin-top:6px;" onclick="pasteFb()">Add & Re-Rank Fixes</button>
+      <button style="margin-top:6px;" onclick="pasteFb(this)">Add & Re-Rank Fixes</button>
     </div>
   </div>
 
@@ -1877,13 +1877,26 @@ async def workspace(private_token: str, request: Request) -> str:
       btn.textContent = "Copied!";
       setTimeout(() => btn.textContent = "Copy", 1200);
     }}
-    async function pasteFb() {{
+    async function pasteFb(btn) {{
       const raw = document.getElementById('paste-fb').value.trim();
-      if (!raw) return;
-      await fetch('/api/projects/{private_token}/paste-feedback', {{
-        method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify({{ raw }})
-      }});
-      location.reload();
+      if (!raw || btn.disabled) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Adding feedback…';
+
+      try {{
+        const response = await fetch('/api/projects/{private_token}/paste-feedback', {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify({{ raw }})
+        }});
+
+        if (!response.ok) throw new Error('Request failed');
+        location.reload();
+      }} catch (error) {{
+        btn.textContent = 'Check before retrying';
+        alert('Something went wrong. Your feedback may have been saved. Refresh and check the list before trying again.');
+      }}
     }}
     async function toggleFix(id) {{
       const wasChecked = !!(document.activeElement && document.activeElement.checked);
@@ -1966,7 +1979,7 @@ async def tester_page(project_id: str) -> str:
     <label><strong>4. One thing to fix:</strong></label>
     <input id="fix" placeholder="One honest sentence..." />
 
-    <button class="submit" onclick="sendFb()">Submit Feedback</button>
+    <button class="submit" onclick="sendFb(this)">Submit Feedback</button>
   </div>
 
   <footer>Made with <strong>Find-First</strong>. <a href="/">Get your own tester link →</a></footer>
@@ -1978,22 +1991,40 @@ async def tester_page(project_id: str) -> str:
       btn.classList.add('active');
       st[btn.parentElement.dataset.g] = v;
     }}
-    async function sendFb() {{
+    async function sendFb(btn) {{
       const payload = {{
         understood: st.understood || "kind_of",
         stuck_where: document.getElementById('stuck').value.trim(),
         use_again: st.use_again || "maybe",
         one_fix: document.getElementById('fix').value.trim()
       }};
-      if (!payload.one_fix && !payload.stuck_where) {{ alert("Tell us at least one thing to fix or where you got stuck!"); return; }}
-      const r = await fetch('/api/t/{project_id}/feedback', {{
-        method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify(payload)
-      }});
-      if (r.ok) {{
+
+      if (!payload.one_fix && !payload.stuck_where) {{
+        alert("Tell us at least one thing to fix or where you got stuck!");
+        return;
+      }}
+
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = "Sending feedback…";
+
+      try {{
+        const r = await fetch('/api/t/{project_id}/feedback', {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify(payload)
+        }});
+
+        if (!r.ok) throw new Error('Request failed');
+
         if (window.fiCheer) fiCheer("Thank you! Your feedback helps this builder.");
         document.getElementById('fcard').innerHTML = "<h3 style='color:var(--ok);margin-top:0;'>Feedback sent!</h3><p>Want your own tester link? <a href='/' style='color:var(--accent);'>Create one on Find-First →</a></p>";
+      }} catch (error) {{
+        btn.textContent = "Check before retrying";
+        alert("Something went wrong. Your feedback may have been sent. Please check with the builder before submitting again.");
       }}
     }}
+      
   </script>
 <script>{CURSOR_JS}</script>
 </body>
