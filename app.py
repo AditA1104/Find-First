@@ -384,8 +384,8 @@ input, textarea, select {
   box-shadow: 0 14px 34px rgba(51, 40, 65, 0.09);
 }
 
-.workspace-page > .card:first-of-type {
-  background: #eee5f3;
+..workspace-page > .card:first-of-type {
+  background: linear-gradient(135deg, #fffdf8 0%, #e7eee5 100%);
 }
 
 .workspace-page .subcard {
