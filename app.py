@@ -1013,6 +1013,28 @@ html.xmas .xmas-btn { background:#c8352f; color:#fff; }
 .xmas-lights { position:fixed; top:0; left:0; right:0; height:18px; z-index:99965; pointer-events:none; background:radial-gradient(circle at 10px 9px,#e0443e 5px,transparent 6px) 0 0/60px 18px,radial-gradient(circle at 30px 9px,#3fae6a 5px,transparent 6px) 0 0/60px 18px,radial-gradient(circle at 50px 9px,#f2c14e 5px,transparent 6px) 0 0/60px 18px; animation:fxtwinkle 1.6s ease-in-out infinite alternate; }
 @keyframes fxsnow { to { transform:translate(var(--sx,20px),108vh); } }
 @keyframes fxtwinkle { from { opacity:.55; } to { opacity:1; } }
+/* Compact Christmas toggle */
+.xmas-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 11px;
+}
+
+.xmas-label {
+  display: none;
+  margin-left: 4px;
+}
+
+/* Reveal the label for mouse hover and keyboard focus */
+@media (hover: hover) {
+  .xmas-btn:hover .xmas-label {
+    display: inline;
+  }
+}
+
+.xmas-btn:focus-visible .xmas-label {
+  display: inline;
+}
 </style>"""
 
 
@@ -1182,7 +1204,10 @@ CURSOR_JS = r"""
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xmas-btn';
   function apply() {
     root.classList.toggle('xmas', on);
-    btn.textContent = on ? '🎄 Christmas mode: on' : '🎄 Christmas mode: off';
+    btn.innerHTML = on
+      ? '🎄 <span class="xmas-label">Christmas mode: on</span>'
+      : '🎄 <span class="xmas-label">Christmas mode: off</span>';
+    btn.setAttribute('aria-label', on ? 'Christmas mode on' : 'Christmas mode off');
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (snow) { snow.remove(); snow = null; }
     if (lights) { lights.remove(); lights = null; }
