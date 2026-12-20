@@ -1064,6 +1064,8 @@ html.xmas .xmas-btn { background:#c8352f; color:#fff; }
 #scroll-bar { position:fixed; top:0; left:0; height:4px; width:0; background:var(--accent); z-index:99968; pointer-events:none; }
 .rot { color:var(--accent); display:inline-block; transition:opacity .25s, transform .25s; } .rot.swap { opacity:0; transform:translateY(8px); }
 .hero.hero2 { position:relative; }
+.hero.hero2 { overflow-x: clip; }
+body { overflow-x: hidden; }
 .hero.hero2::before { content:""; position:absolute; inset:-30px; z-index:-1; pointer-events:none; background:radial-gradient(420px circle at var(--mx,70%) var(--my,30%), rgba(240,184,164,.45), transparent 70%); }
 .pop { opacity:0; transform:translateY(20px) scale(.97); transition:opacity .5s, transform .5s cubic-bezier(.2,.8,.2,1); }
 .pop.in { opacity:1; transform:none; }
@@ -1766,10 +1768,11 @@ async def workspace(private_token: str, request: Request) -> str:
             "</div>"
         )
         
+    status_labels = {"sent": "Messaged", "replied": "Replied", "tried": "Tried the app", "gave_feedback": "Gave feedback"}
     outreach_rows_html = ""
     for o in proj["outreach"]:
         opts = "".join(
-            f"<option value='{st}' {'selected' if o['status']==st else ''}>{st}</option>"
+            f"<option value='{st}' {'selected' if o['status']==st else ''}>{status_labels[st]}</option>"
             for st in ("sent", "replied", "tried", "gave_feedback")
         )
         outreach_rows_html += f"""
@@ -1778,6 +1781,9 @@ async def workspace(private_token: str, request: Request) -> str:
           <td>{e(o['channel'])}</td>
           <td><select onchange="updOutreach({o['id']}, this.value)">{opts}</select></td>
         </tr>"""
+
+    if not outreach_rows_html:
+        outreach_rows_html = "<tr><td colspan='3' style='color:var(--muted);'>Nothing logged yet. Add the first person or group you messaged above.</td></tr>"
 
     f = proj["funnel"]
     return f"""<!doctype html>
@@ -1830,22 +1836,24 @@ async def workspace(private_token: str, request: Request) -> str:
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">3. Outreach Funnel & Next-Step Coach</h3>
+    <h3 style="margin-top:0;">3. Track your outreach</h3>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 14px;">Add each person or group you message. Update their status as they reply and try your app. Then see where you are losing people.</p>
     <div class="funnel">
       <div class="fbox"><strong>{f['sent']}</strong><div style="font-size:12px;color:var(--muted);">Messaged</div></div>
       <div class="fbox"><strong>{f['replied']}</strong><div style="font-size:12px;color:var(--muted);">Replied</div></div>
-      <div class="fbox"><strong>{f['tried']}</strong><div style="font-size:12px;color:var(--muted);">Tried</div></div>
-      <div class="fbox"><strong>{f['gave_feedback']}</strong><div style="font-size:12px;color:var(--muted);">Feedback</div></div>
+      <div class="fbox"><strong>{f['tried']}</strong><div style="font-size:12px;color:var(--muted);">Tried it</div></div>
+      <div class="fbox"><strong>{f['gave_feedback']}</strong><div style="font-size:12px;color:var(--muted);">Gave feedback</div></div>
     </div>
+    <p style="color:var(--muted);font-size:12px;margin:-4px 0 14px;">Counts add up: someone who tried your app also counts as messaged and replied.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <input id="owho" placeholder="Person / group" />
-      <input id="ochan" placeholder="Channel (WhatsApp/Discord)" />
-      <select id="ostat"><option value="sent">sent</option><option value="replied">replied</option><option value="tried">tried</option><option value="gave_feedback">gave_feedback</option></select>
-      <button onclick="addOut()">Log</button>
-      <button class="btn-sm" style="padding:9px 13px;" onclick="runCoach()">Run Next-Step Coach</button>
+      <input id="owho" placeholder="Who? e.g. CS club Discord" />
+      <input id="ochan" placeholder="Where? e.g. WhatsApp" />
+      <select id="ostat"><option value="sent">Messaged</option><option value="replied">Replied</option><option value="tried">Tried the app</option><option value="gave_feedback">Gave feedback</option></select>
+      <button onclick="addOut()">Add to list</button>
+      <button class="btn-sm" style="padding:9px 13px;" onclick="runCoach()">Where am I losing people?</button>
     </div>
     <div id="coach-box" class="subcard" style="display:none;"></div>
-    <table><tr><th>Who</th><th>Channel</th><th>Status</th></tr>{outreach_rows_html}</table>
+    <table><tr><th>Who</th><th>Via</th><th>Status</th></tr>{outreach_rows_html}</table>
   </div>
 
   <script>
@@ -1902,7 +1910,8 @@ async def workspace(private_token: str, request: Request) -> str:
     async function runCoach() {{
       const box = document.getElementById('coach-box');
       box.style.display = 'block';
-      box.innerHTML = 'Analyzing funnel...';
+      if ({f['sent']} === 0) {{ box.textContent = 'Add a few people you messaged first, then I can show where you are losing them.'; return; }}
+      box.innerHTML = 'Looking at your numbers...';
       const r = await fetch('/api/projects/{private_token}/coach', {{ method: 'POST' }});
       const d = await r.json();
       const msg = (d.updated_message || '').replace('{{tester_link}}', '{tester_url}');
