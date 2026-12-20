@@ -9,10 +9,9 @@
 
 ## Try It Live
 
-* **ASI:One Agent:** `<paste your @handle or agent1q... address here>`
-* **Live Web App:** `<paste your Render URL here>`
-* **Public Tester Demo:** `<paste a sample /t/{project_id} link here>`
-
+* **Live Web App:** https://find-first.onrender.com
+* **ASI:One Agent:** https://asi1.ai/ai/find-first
+* **Agentverse Profile:** https://agentverse.ai/agents/details/agent1qwuk86jzuz20qzxytjkcgptu5efwgw3ylw0s2kt93q4ppq57ehst7kysu8f/profile
 ---
 
 ## The Problem
@@ -90,7 +89,10 @@ pip install -r requirements.txt
 #    TESTER_BASE_URL=http://localhost:8000
 
 # 4. Run the web app and agent
-uvicorn app:app --reload
+# Terminal 1: start the web app
+uvicorn app:app --reload --env-file .env
+
+# Terminal 2: start the agent
 python agent.py
 ```
 
