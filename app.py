@@ -25,7 +25,7 @@ body { font-family:Lexend,system-ui,sans-serif; font-weight:300; line-height:1.5
 h1,h2,h3,h4,strong { font-weight:700; line-height:1.2; }
 h1 { font-size:clamp(34px,7vw,50px); margin:0 0 12px; }
 a { color:var(--accent); }
-.pill-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+
 .pill,.tag { font-size:13px; font-weight:400; border:1.5px solid var(--ink); border-radius:99px; padding:4px 14px; background:#fff; }
 .tag { display:inline-block; background:var(--lime); padding:1px 10px; }
 .card { background:#fff; border:1.5px solid var(--ink); border-radius:18px; box-shadow:4px 5px 0 var(--ink); padding:22px; margin-bottom:28px; }
@@ -229,10 +229,6 @@ button:active {
 @media (max-width: 600px) {
   body {
     padding: 20px 18px 60px;
-  }
-
-  .pill-row {
-    margin-bottom: 40px;
   }
 
   .hero h1 {
@@ -939,7 +935,7 @@ async def home() -> str:
     <a class="brand" href="/">find<span>first.</span></a>
     <div class="nav-links">
       <a href="#how-it-works">How it works</a>
-      <a href="#name">Get started</a>
+      <a href="#create-plan">Get started</a>
     </div>
     <a class="nav-cta" href="{asi_url}" target="_blank"
        rel="noopener noreferrer">Open agent ↗</a>
@@ -949,7 +945,7 @@ async def home() -> str:
     <div>
       <h1>Find your first <strong>10 users</strong></h1>
       <p>Paste your app link. Get a plan, a tester link and a ranked list of what to fix.</p>
-      <a href="#name"><button type="button">Get started</button></a>
+      <a href="#create-plan"><button type="button">Get started</button></a>
     </div>
     <div class="art" aria-hidden="true">
       <div class="note">Tester: “Where do I click first?”</div>
@@ -958,7 +954,7 @@ async def home() -> str:
   </div>
   <div class="band" id="how-it-works"><h2>How it works</h2><span>Plan</span><span>Reach out</span><span>Collect feedback</span><span>Fix and repeat</span></div>
 
-  <div class="card plan-card">
+  <div class="card plan-card" id="create-plan">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong>Create Your Outreach Plan & Tester Link</strong>
       <button type="button" class="btn-ghost" onclick="fillDemo()">Fill Demo Project</button>
@@ -1162,14 +1158,14 @@ async def workspace(private_token: str, request: Request) -> str:
         """
 
     fixes_html = ""
-    for fx in proj["fixes"]:
+    for rank, fx in enumerate(proj["fixes"], start=1):
         quotes_li = "".join(f"<li>“{e(q)}”</li>" for q in fx.get("quotes", []))
         done_style = "opacity:0.5;text-decoration:line-through;" if fx["status"] == "done" else ""
         chk = "checked" if fx["status"] == "done" else ""
         fixes_html += f"""
         <div class="subcard" style="{done_style}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span><span class="tag">{e(fx['rank_bucket'])}</span> <strong>{e(fx['issue'])}</strong> ({e(fx['quote_count'])})</span>
+           <span><strong>#{rank}</strong> · <span class="tag">{e(fx['rank_bucket'])}</span> <strong>{e(fx['issue'])}</strong> — {e(fx['quote_count'])} comment(s)</span>
             <label style="font-size:13px;cursor:pointer;"><input type="checkbox" {chk} onchange="toggleFix({fx['id']})" /> Done</label>
           </div>
           <p style="margin:8px 0 2px;font-size:12px;color:var(--muted);">WHAT USERS ACTUALLY SAID:</p>
@@ -1177,8 +1173,28 @@ async def workspace(private_token: str, request: Request) -> str:
           <p style="margin:0;font-size:13px;color:var(--ok);"><strong>AI Suggested Fix:</strong> {e(fx['ai_suggestion'])}</p>
         </div>"""
     if not fixes_html:
-        fixes_html = "<p style='color:var(--muted);font-size:14px;'>No feedback yet—share your Tester Link above or paste WhatsApp replies below.</p>"
-
+          fixes_html = (
+            "<p style='color:var(--muted);font-size:14px;'>"
+            "No feedback yet—share your tester link or paste feedback below."
+            "</p>"
+            "<div class='subcard' style='background:#294a3b;border:1px solid #426d55;"
+            "border-radius:18px;color:#f7faf4;padding:24px;'>"
+            "<p style='color:#c9e3ce;font-size:12px;font-weight:700;letter-spacing:.08em;"
+            "margin:0 0 12px;'>SAMPLE ONLY · NOT REAL FEEDBACK</p>"
+            "<span class='tag'>Fix first</span> "
+            "<strong style='color:#fff;'>Unclear first screen</strong> (1)"
+            "<div style='background:#f3f7ef;color:#243d35;border-radius:14px;"
+            "padding:16px;margin-top:16px;'>"
+            "<p style='font-size:12px;font-weight:700;margin:0 0 8px;'>"
+            "EXAMPLE TESTER COMMENT</p>"
+            "<p style='margin:0;'>“Where do I click first?”</p>"
+            "</div>"
+            "<p style='color:#e1f0e3;margin:16px 0 0;'>"
+            "<strong>Example AI suggestion:</strong> Make one button obvious on the first screen."
+            "</p>"
+            "</div>"
+        )
+        
     outreach_rows_html = ""
     for o in proj["outreach"]:
         opts = "".join(
