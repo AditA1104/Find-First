@@ -1035,6 +1035,79 @@ html.xmas .xmas-btn { background:#c8352f; color:#fff; }
 .xmas-btn:focus-visible .xmas-label {
   display: inline;
 }
+
+/* ===== clearer landing page ===== */
+.hero.hero2 { flex-direction:row; flex-wrap:wrap; align-items:center; text-align:left; gap:36px; }
+.hero.hero2 > .hero-copy { flex:1.3 1 340px; max-width:none; margin:0; }
+.hero.hero2 > .art { flex:.8 1 260px; }
+.hero.hero2 h1 { font-size:clamp(36px,5.2vw,64px); line-height:1.06; }
+.hero.hero2 p.plain { margin:0 0 24px; max-width:540px; font-size:18px; color:var(--ink); }
+.hero.hero2 p.plain b { color:var(--accent); }
+.kicker { display:inline-block; font-size:13px; font-weight:600; border:1.5px solid var(--ink); border-radius:99px; padding:4px 14px; background:#fff; margin-bottom:16px; }
+.cta-row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+.cta-row a { text-decoration:none; }
+.ghost-link { font-weight:600; color:var(--ink); border-bottom:2px solid var(--ink); }
+.trust { list-style:none; display:flex; gap:8px 18px; flex-wrap:wrap; padding:0; margin:0; font-size:14px; color:var(--muted); }
+.trust li::before { content:"✓ "; color:var(--ok); font-weight:700; }
+.gets { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:40px 0 24px; }
+.get { background:#fff; border:1.5px solid var(--ink); border-radius:18px; box-shadow:4px 5px 0 var(--ink); padding:20px; transition:transform .2s; }
+.get:hover { transform:translateY(-4px) rotate(-.5deg); }
+.get .gi { font-size:30px; margin-bottom:8px; }
+.get h3 { margin:0 0 6px; } .get p { margin:0; color:var(--muted); font-size:15px; }
+.ex-grid { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.ex-col { flex:1 1 240px; } .ex-col small { font-weight:700; letter-spacing:.08em; color:var(--muted); }
+.ex-box { background:#f4f1e6; border:1.5px solid var(--ink); border-radius:14px; padding:12px 14px; margin-top:8px; font-size:14px; overflow-wrap:anywhere; }
+.ex-arrow { font-size:28px; font-weight:700; }
+@media (max-width:640px) { .ex-arrow { transform:rotate(90deg); margin:0 auto; } }
+
+/* ===== interactive landing ===== */
+#scroll-bar { position:fixed; top:0; left:0; height:4px; width:0; background:var(--accent); z-index:99968; pointer-events:none; }
+.rot { color:var(--accent); display:inline-block; transition:opacity .25s, transform .25s; } .rot.swap { opacity:0; transform:translateY(8px); }
+.hero.hero2 { position:relative; }
+.hero.hero2::before { content:""; position:absolute; inset:-30px; z-index:-1; pointer-events:none; background:radial-gradient(420px circle at var(--mx,70%) var(--my,30%), rgba(240,184,164,.45), transparent 70%); }
+.pop { opacity:0; transform:translateY(20px) scale(.97); transition:opacity .5s, transform .5s cubic-bezier(.2,.8,.2,1); }
+.pop.in { opacity:1; transform:none; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:36px 0 10px; text-align:center; }
+.stats > div { background:#fff; border:1.5px solid var(--ink); border-radius:16px; padding:14px 8px; }
+.stats b { display:block; font-size:34px; line-height:1.1; color:var(--accent); } .stats span { font-size:13px; color:var(--muted); }
+.marquee { overflow:hidden; margin:18px 0 6px; border-block:1.5px solid var(--ink); padding:10px 0; position:relative; }
+.mq-label { display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; text-align:center; }
+.mq-track { display:flex; gap:12px; width:max-content; animation:fxmq 32s linear infinite; }
+.mq-track span { background:var(--lime); border:1.5px solid var(--ink); border-radius:99px; padding:4px 14px; font-size:14px; white-space:nowrap; }
+.marquee:hover .mq-track { animation-play-state:paused; }
+@keyframes fxmq { to { transform:translateX(-50%); } }
+.ex-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px; }
+.ex-tab { background:#fff; margin:0; padding:7px 16px; font-size:13px; box-shadow:2px 3px 0 var(--ink); }
+.ex-tab.on { background:var(--accent); color:#fff; }
+#ex-body { transition:opacity .22s, transform .22s; } #ex-body.swap { opacity:0; transform:translateY(8px); }
+.faq details { border:1.5px solid var(--ink); border-radius:14px; background:#fff; padding:0 16px; margin-top:10px; }
+.faq summary { cursor:pointer; font-weight:600; padding:14px 0; list-style:none; display:flex; justify-content:space-between; gap:10px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; font-size:22px; line-height:1; transition:transform .25s; }
+.faq details[open] summary::after { transform:rotate(45deg); }
+.faq details p { margin:0 0 14px; color:var(--muted); animation:fxopen .3s ease-out; }
+@keyframes fxopen { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+
+/* ===== dark wiggling headline ===== */
+.hero h1 strong, .hero.hero2 h1 strong { color:var(--ink) !important; }
+
+/* ===== swipe deck ===== */
+.deck { position:relative; height:200px; max-width:380px; margin:28px auto 0; outline-offset:8px; }
+.deck .step { position:absolute; inset:0; margin:0; padding:26px; touch-action:pan-y; user-select:none; cursor:grab; transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s; will-change:transform; }
+.deck .step:active { cursor:grabbing; }
+.deck .step b { width:42px; height:42px; font-size:18px; } .deck .step h3 { font-size:26px; } .deck .step p { font-size:17px; }
+.deck .step[data-pos="0"] { z-index:4; transform:none; }
+.deck .step[data-pos="1"] { z-index:3; transform:translateY(12px) scale(.96) rotate(2deg); }
+.deck .step[data-pos="2"] { z-index:2; transform:translateY(24px) scale(.92) rotate(-2deg); }
+.deck .step[data-pos="3"] { z-index:1; transform:translateY(34px) scale(.88); opacity:.6; }
+.deck .step.nudge { animation:fxdeck .9s ease-in-out 1; }
+@keyframes fxdeck { 0%,100%{transform:none} 35%{transform:translateX(22px) rotate(3deg)} 70%{transform:translateX(-10px) rotate(-1.5deg)} }
+.deck-ctl { display:flex; justify-content:center; align-items:center; gap:16px; margin-top:50px; }
+.deck-ctl button { background:#f4ead9; color:var(--ink); margin:0; padding:9px 18px; }
+.deck-ctl span { color:#fff; font-weight:600; min-width:92px; text-align:center; }
+.st-dots { display:flex; justify-content:center; gap:8px; margin-top:14px; }
+.st-dots i { width:10px; height:10px; border-radius:99px; background:rgba(255,255,255,.35); transition:width .25s, background .25s; }
+.st-dots i.on { width:30px; background:#f4ead9; }
 </style>"""
 
 
@@ -1231,6 +1304,118 @@ CURSOR_JS = r"""
 })();
 """
 
+LAND_JS = r"""
+(function(){
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+  var deck = document.getElementById('deck');
+  if (deck) {
+    var order = Array.prototype.slice.call(deck.children), total = order.length, dotsEl = document.getElementById('st-dots'), countEl = document.getElementById('deck-count'), busy = false, dragging = false, sx = 0, sy = 0, dx = 0;
+    var orig = order.slice();
+    orig.forEach(function() { dotsEl.appendChild(document.createElement('i')); });
+    function render() {
+      order.forEach(function(c, n) { c.setAttribute('data-pos', n); });
+      var cur = orig.indexOf(order[0]);
+      countEl.textContent = 'Step ' + (cur + 1) + ' of ' + total;
+      Array.prototype.forEach.call(dotsEl.children, function(d, n) { d.classList.toggle('on', n === cur); });
+    }
+    function reset(c) { c.style.transition = 'none'; c.style.transform = ''; c.style.opacity = ''; void c.offsetWidth; c.style.transition = ''; }
+    function next(dir) {
+      if (busy) return; busy = true;
+      var c = order[0], s = dir || -1;
+      c.style.transform = 'translate(' + (s * 520) + 'px,-30px) rotate(' + (s * 18) + 'deg)'; c.style.opacity = '0';
+      setTimeout(function() { order.push(order.shift()); reset(c); render(); busy = false; }, rm ? 0 : 300);
+    }
+    function prev() {
+      if (busy) return; busy = true;
+      var c = order.pop(); order.unshift(c);
+      c.style.transition = 'none'; c.style.transform = 'translateX(-520px) rotate(-18deg)'; c.style.opacity = '0'; void c.offsetWidth;
+      render(); c.style.transition = ''; c.style.transform = ''; c.style.opacity = '';
+      setTimeout(function() { busy = false; }, rm ? 0 : 320);
+    }
+    document.getElementById('deck-next').addEventListener('click', function() { next(-1); });
+    document.getElementById('deck-prev').addEventListener('click', prev);
+    deck.addEventListener('keydown', function(e) { if (e.key === 'ArrowRight') { e.preventDefault(); next(-1); } if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); } });
+    deck.addEventListener('pointerdown', function(e) {
+      if (busy || e.target.closest('button')) return;
+      dragging = true; sx = e.clientX; sy = e.clientY; dx = 0;
+      order[0].style.transition = 'none'; try { deck.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    deck.addEventListener('pointermove', function(e) {
+      if (!dragging) return; dx = e.clientX - sx;
+      order[0].style.transform = 'translate(' + dx + 'px,' + ((e.clientY - sy) * .25) + 'px) rotate(' + (dx / 16) + 'deg)';
+    });
+    function release() {
+      if (!dragging) return; dragging = false;
+      var c = order[0]; c.style.transition = '';
+      if (Math.abs(dx) > 80) next(dx > 0 ? 1 : -1); else { c.style.transform = ''; }
+    }
+    deck.addEventListener('pointerup', release); deck.addEventListener('pointercancel', release);
+    render();
+    if (!rm && 'IntersectionObserver' in window) {
+      var hint = new IntersectionObserver(function(es) { if (es[0].isIntersecting) { hint.disconnect(); setTimeout(function() { order[0].classList.add('nudge'); setTimeout(function() { order[0].classList.remove('nudge'); }, 1000); }, 500); } }, { threshold: .7 });
+      hint.observe(deck);
+    }
+  }
+  var bar = document.createElement('div'); bar.id = 'scroll-bar'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+  function prog() { var h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; }
+  addEventListener('scroll', prog, { passive: true }); prog();
+  var pops = document.querySelectorAll('.pop');
+  if ('IntersectionObserver' in window && !rm) {
+    var io = new IntersectionObserver(function(es) { es.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: .15 });
+    pops.forEach(function(el, n) { el.style.transitionDelay = ((n % 4) * 90) + 'ms'; io.observe(el); });
+    setTimeout(function() { pops.forEach(function(el) { el.classList.add('in'); }); }, 3500);
+  } else pops.forEach(function(el) { el.classList.add('in'); });
+  var rot = document.getElementById('rot-word');
+  if (rot && !rm) {
+    var words = ['an app', 'a game', 'a website', 'a side project', 'a hackathon project', 'a startup idea'], w = 0;
+    setInterval(function() { rot.classList.add('swap'); setTimeout(function() { w = (w + 1) % words.length; rot.textContent = words[w]; rot.classList.remove('swap'); }, 260); }, 2600);
+  }
+  var hero = document.querySelector('.hero2');
+  if (hero && !rm) hero.addEventListener('pointermove', function(e) { var r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+  if (!rm) {
+    var so = new IntersectionObserver(function(es) { es.forEach(function(en) {
+      if (!en.isIntersecting) return; so.unobserve(en.target);
+      var el = en.target.querySelector('b'), end = +el.dataset.n, t0 = null;
+      if (!end) return;
+      el.textContent = '0';
+      (function step(t) { if (t0 === null) t0 = t; var p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); else el.textContent = end; })(performance.now());
+    }); }, { threshold: .6 });
+    document.querySelectorAll('.stats > div').forEach(function(el) { so.observe(el); });
+  }
+  if (!rm && matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.get, .example').forEach(function(el) {
+      el.addEventListener('pointermove', function(e) {
+        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.transition = 'transform .08s'; el.style.transform = 'perspective(700px) rotateX(' + (-y * 7).toFixed(1) + 'deg) rotateY(' + (x * 9).toFixed(1) + 'deg) translateY(-3px)';
+      });
+      el.addEventListener('pointerleave', function() { el.style.transition = 'transform .35s'; el.style.transform = ''; });
+    });
+    var btn = document.querySelector('.cta-row button');
+    if (btn) document.addEventListener('pointermove', function(e) {
+      var r = btn.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+      btn.style.transform = d < 120 ? 'translate(' + (dx * .12).toFixed(1) + 'px,' + (dy * .2).toFixed(1) + 'px)' : '';
+    });
+  }
+  var S = [
+    ['notes-app.com', '“A notes app for students”', 'college students', 'class WhatsApp groups', '“Hey! I built a small notes app. Could you try it for 2 minutes and tell me where you got stuck?”', 'first screen is unclear (4 people)'],
+    ['workout-log.app', '“A workout log for beginners”', 'people new to the gym', 'hostel and college fitness groups', '“Hi! I made a simple workout log. Would you try it for 2 minutes and tell me what felt confusing?”', 'logging a workout takes too many taps (3 people)'],
+    ['trip-split.app', '“Split trip expenses with friends”', 'friend groups planning trips', 'trip-planning group chats', '“Hey! I built a tool to split trip costs. Can you try it for 2 minutes and tell me where you got stuck?”', 'not sure what to type in the first box (2 people)']
+  ];
+  var ids = ['ex-app', 'ex-desc', 'ex-who', 'ex-where', 'ex-msg', 'ex-fix'], body = document.getElementById('ex-body');
+  document.querySelectorAll('.ex-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.ex-tab').forEach(function(t) { t.classList.remove('on'); t.setAttribute('aria-selected', 'false'); });
+      tab.classList.add('on'); tab.setAttribute('aria-selected', 'true');
+      var d = S[+tab.dataset.i];
+      if (body) body.classList.add('swap');
+      setTimeout(function() { ids.forEach(function(id, n) { var el = document.getElementById(id); if (el) el.textContent = d[n]; }); if (body) body.classList.remove('swap'); }, rm ? 0 : 220);
+    });
+  });
+})();
+"""
+
 
 def e(value) -> str:
     return html.escape(str(value))
@@ -1262,11 +1447,11 @@ async def home() -> str:
        rel="noopener noreferrer">Open agent ↗</a>
   </nav>
 
-  <div class="hero">
-    <div>
-      <h1>Find your first <strong>10 users</strong></h1>
-      <p>Paste your app link. Get a plan, a tester link and a ranked list of what to fix.</p>
-      <a href="#create-plan"><button type="button">Get started</button></a>
+  <div class="hero hero2">
+    <div class="hero-copy">
+      <h1>Built <span class="rot" id="rot-word">an app</span>? <strong>Find your first real users.</strong></h1>
+      <p class="plain">Paste your app link. Find who to ask, what to say and what to fix.</p>
+      <div class="cta-row"><a href="#create-plan"><button type="button">Get my free plan →</button></a></div>
     </div>
     <div class="art" aria-hidden="true">
       <div class="m-bubble" id="m-bubble">Hi! I’m Fi. Click me!</div>
@@ -1296,14 +1481,26 @@ async def home() -> str:
       <div class="note">Fix first: unclear first screen</div>
     </div>
   </div>
+  <div class="gets" id="what-you-get">
+    <div class="get pop"><div class="gi" aria-hidden="true">👥</div><h3>Who to ask</h3><p>3 likely user groups</p></div>
+    <div class="get pop"><div class="gi" aria-hidden="true">💬</div><h3>What to say</h3><p>Ready-to-send messages</p></div>
+    <div class="get pop"><div class="gi" aria-hidden="true">🛠️</div><h3>What to fix</h3><p>Feedback, ranked</p></div>
+  </div>
+
   <div class="band" id="how-it-works">
     <h2>How it works</h2>
-    <div class="steps">
-      <div class="step"><b>1</b><h3>Plan</h3><p>Paste your link and get your audience, with places to find them.</p></div>
-      <div class="step"><b>2</b><h3>Reach out</h3><p>Copy short, personal messages in English or Hinglish.</p></div>
-      <div class="step"><b>3</b><h3>Collect feedback</h3><p>Share your tester link. No login needed.</p></div>
-      <div class="step"><b>4</b><h3>Fix and repeat</h3><p>See what to fix first, then ask the next 10.</p></div>
+    <div class="deck" id="deck" tabindex="0" aria-label="How it works. Swipe the card or use the buttons to see each step.">
+      <div class="step"><b>1</b><h3>Plan</h3><p>Paste your link</p></div>
+      <div class="step"><b>2</b><h3>Reach out</h3><p>Copy your messages</p></div>
+      <div class="step"><b>3</b><h3>Collect feedback</h3><p>Share your tester link</p></div>
+      <div class="step"><b>4</b><h3>Fix and grow</h3><p>See what to fix</p></div>
     </div>
+    <div class="deck-ctl">
+      <button type="button" id="deck-prev" aria-label="Previous step">←</button>
+      <span id="deck-count" aria-live="polite" style="color:#1d3b30;">Step 1 of 4</span>
+      <button type="button" id="deck-next" aria-label="Next step">→</button>
+    </div>
+    <div class="st-dots" id="st-dots" aria-hidden="true"></div>
   </div>
 
   <div class="card plan-card" id="create-plan">
@@ -1440,7 +1637,7 @@ Loaded a bit slow on mobile data</textarea>
       }}
     }}
   </script>
-<script>{FX_JS}{CURSOR_JS}</script>
+<script>{FX_JS}{LAND_JS}{CURSOR_JS}</script>
 </body>
 </html>"""
 
