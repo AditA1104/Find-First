@@ -1369,7 +1369,7 @@ LAND_JS = r"""
   } else pops.forEach(function(el) { el.classList.add('in'); });
   var rot = document.getElementById('rot-word');
   if (rot && !rm) {
-    var words =['an app', 'a game', 'a website', 'a project', 'a startup'], w = 0;], w = 0;
+    var words = ['an app', 'a game', 'a website', 'a project', 'a startup'], w = 0;
     setInterval(function() { rot.classList.add('swap'); setTimeout(function() { w = (w + 1) % words.length; rot.textContent = words[w]; rot.classList.remove('swap'); }, 260); }, 2600);
   }
   var hero = document.querySelector('.hero2');
